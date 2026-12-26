@@ -1,0 +1,92 @@
+// Game levels. State per device:
+//   host   {ip:'192.168.1.10/24', gw:''}
+//   router {ports:{G0/0:{ip,on,acl,nat}}, subs:[{port,vlan,ip}], routes:[{net,via}], rules:[{act,svc,src,dst}]}
+//   switch {ports:{Fa0/1:{mode:'access'|'trunk',vlan,allowed}}}
+// fix() is one correct answer. verify-game.mjs checks that every level starts broken and that fix() wins.
+const H = (ip = '', gw = '') => ({ ip, gw });
+const P = (ip = '', o = {}) => ({ ip, on: true, acl: false, nat: '', ...o });
+const R = (ports, o = {}) => ({ ports, subs: [], routes: [], rules: [], ...o });
+const A = (vlan = '1') => ({ mode: 'access', vlan, allowed: '' }), T = (allowed = '') => ({ mode: 'trunk', vlan: '1', allowed });
+const S = ports => ({ ports });
+const N = (id, type, x, y) => ({ id, type, x, y });
+const pair = (a, b) => [N('S1', 'switch', 400, 110), N('PC1', 'pc', 200, 270), N('PC2', 'pc', 600, 270), ...(b || [])];
+
+const LEVELS = [
+  { t: 'Hello, neighbour', lesson: 'ipv4', brief: 'PC2 is new and has no address. Give it one, so that PC1 can reach it.', hint: 'Both PCs must be in the same network. PC1 is in 192.168.1.0/24, so any free address from 192.168.1.1 to 192.168.1.254 works. Type it with /24 at the end.',
+    nodes: pair(), links: [['PC1', 'Fa0', 'S1', 'Fa0/1'], ['PC2', 'Fa0', 'S1', 'Fa0/2']], lock: ['PC1', 'S1'], feat: [],
+    set: { PC1: H('192.168.1.10/24'), PC2: H(), S1: S({ 'Fa0/1': A(), 'Fa0/2': A() }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.PC2.ip = '192.168.1.20/24'; } },
+  { t: 'The wrong street', lesson: 'ipv4', brief: 'Three PCs share a switch, but one of them believes that it lives somewhere else. Find it.', hint: 'Compare the first three numbers of all three addresses. The last numbers must be different, the first three must be the same.',
+    nodes: [N('S1', 'switch', 400, 110), N('PC1', 'pc', 180, 270), N('PC2', 'pc', 400, 270), N('PC3', 'pc', 620, 270)], links: [['PC1', 'Fa0', 'S1', 'Fa0/1'], ['PC2', 'Fa0', 'S1', 'Fa0/2'], ['PC3', 'Fa0', 'S1', 'Fa0/3']], lock: ['S1'], feat: [],
+    set: { PC1: H('10.0.5.11/24'), PC2: H('10.0.5.12/24'), PC3: H('10.5.0.13/24'), S1: S({ 'Fa0/1': A(), 'Fa0/2': A(), 'Fa0/3': A() }) }, goals: [['PC1', 'PC2', 1], ['PC1', 'PC3', 1], ['PC3', 'PC2', 1]], fix: s => { s.PC3.ip = '10.0.5.13/24'; } },
+  { t: 'It arrives, but no answer', lesson: 'ipv4', brief: 'The message reaches PC2, but the answer never leaves. The first three numbers match. What else can be wrong?', hint: 'A /25 cuts the network in half: .0 to .127 and .128 to .255. PC2 thinks that PC1 is in the other half.',
+    nodes: pair(), links: [['PC1', 'Fa0', 'S1', 'Fa0/1'], ['PC2', 'Fa0', 'S1', 'Fa0/2']], lock: ['PC1', 'S1'], feat: [],
+    set: { PC1: H('10.0.0.10/24'), PC2: H('10.0.0.200/25'), S1: S({ 'Fa0/1': A(), 'Fa0/2': A() }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.PC2.ip = '10.0.0.200/24'; } },
+  { t: 'Wake the router', lesson: 'router', brief: 'Two networks, one router. All addresses are correct, but someone forgot a very common command.', hint: 'Router ports are off until you turn them on. Look for the red dot, open R1 and turn the port on. On a real router this is no shutdown.',
+    nodes: [N('R1', 'router', 400, 100), N('PC1', 'pc', 180, 250), N('PC2', 'pc', 620, 250)], links: [['PC1', 'Fa0', 'R1', 'G0/0'], ['PC2', 'Fa0', 'R1', 'G0/1']], lock: ['PC1', 'PC2'], feat: [],
+    set: { PC1: H('192.168.1.10/24', '192.168.1.1'), PC2: H('192.168.2.10/24', '192.168.2.1'), R1: R({ 'G0/0': P('192.168.1.1/24'), 'G0/1': P('192.168.2.1/24', { on: false }) }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.R1.ports['G0/1'].on = true; } },
+  { t: 'The way out', lesson: 'router', brief: 'The router is fine. The PCs do not know how to leave their own network.', hint: 'The default gateway of a PC is the address of the router port on its own side. Both PCs need one, or the answer cannot come back.',
+    nodes: [N('R1', 'router', 400, 100), N('PC1', 'pc', 180, 250), N('PC2', 'pc', 620, 250)], links: [['PC1', 'Fa0', 'R1', 'G0/0'], ['PC2', 'Fa0', 'R1', 'G0/1']], lock: ['R1'], feat: [],
+    set: { PC1: H('172.16.1.10/24'), PC2: H('172.16.2.10/24', '172.16.1.1'), R1: R({ 'G0/0': P('172.16.1.1/24'), 'G0/1': P('172.16.2.1/24') }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.PC1.gw = '172.16.1.1'; s.PC2.gw = '172.16.2.1'; } },
+  { t: 'An empty router', lesson: 'router', brief: 'This router came straight out of the box. Set it up so that it fits the PCs, which are already correct.', hint: 'Each router port must have the address that the PC on that side uses as its gateway. Then turn both ports on.',
+    nodes: [N('R1', 'router', 400, 100), N('PC1', 'pc', 180, 250), N('PC2', 'pc', 620, 250)], links: [['PC1', 'Fa0', 'R1', 'G0/0'], ['PC2', 'Fa0', 'R1', 'G0/1']], lock: ['PC1', 'PC2'], feat: [],
+    set: { PC1: H('10.10.0.50/16', '10.10.0.1'), PC2: H('10.20.0.50/16', '10.20.0.254'), R1: R({ 'G0/0': P('', { on: false }), 'G0/1': P('', { on: false }) }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.R1.ports = { 'G0/0': P('10.10.0.1/16'), 'G0/1': P('10.20.0.254/16') }; } },
+  { t: 'A quarter of a network', lesson: 'subnet', brief: 'The network is cut into /26 pieces. HR has the second piece, but its PC got an address from the first one.', hint: 'With /26 the block size is 64. The second piece runs from 192.168.10.64 to .127. The first and last address are reserved, and the router has .65.',
+    nodes: [N('R1', 'router', 400, 100), N('Sales', 'pc', 180, 250), N('HR', 'pc', 620, 250)], links: [['Sales', 'Fa0', 'R1', 'G0/0'], ['HR', 'Fa0', 'R1', 'G0/1']], lock: ['R1', 'Sales'], feat: [],
+    set: { Sales: H('192.168.10.10/26', '192.168.10.1'), HR: H('192.168.10.20/26', '192.168.10.65'), R1: R({ 'G0/0': P('192.168.10.1/26'), 'G0/1': P('192.168.10.65/26') }) }, goals: [['Sales', 'HR', 1], ['HR', 'Sales', 1]], fix: s => { s.HR.ip = '192.168.10.70/26'; } },
+  { t: 'Two teams, one switch', lesson: 'vlan', brief: 'The red team must not reach the blue team, although all four share one switch. Use VLAN 10 for red and VLAN 20 for blue.', hint: 'Open S1. The ports of Red1 and Red2 get VLAN 10, and the ports of Blue1 and Blue2 get VLAN 20.',
+    nodes: [N('S1', 'switch', 400, 100), N('Red1', 'pc', 130, 260), N('Red2', 'pc', 310, 260), N('Blue1', 'pc', 490, 260), N('Blue2', 'pc', 670, 260)], links: [['Red1', 'Fa0', 'S1', 'Fa0/1'], ['Red2', 'Fa0', 'S1', 'Fa0/2'], ['Blue1', 'Fa0', 'S1', 'Fa0/3'], ['Blue2', 'Fa0', 'S1', 'Fa0/4']], lock: ['Red1', 'Red2', 'Blue1', 'Blue2'], feat: [],
+    set: { Red1: H('10.0.0.1/24'), Red2: H('10.0.0.2/24'), Blue1: H('10.0.0.3/24'), Blue2: H('10.0.0.4/24'), S1: S({ 'Fa0/1': A(), 'Fa0/2': A(), 'Fa0/3': A(), 'Fa0/4': A() }) }, goals: [['Red1', 'Red2', 1], ['Blue1', 'Blue2', 1], ['Red1', 'Blue1', 0]], fix: s => { ['10', '10', '20', '20'].forEach((v, i) => s.S1.ports['Fa0/' + (i + 1)].vlan = v); } },
+  { t: 'One cable, two teams', lesson: 'trunk', brief: 'The teams now sit on two floors. One cable between the switches must carry both VLANs.', hint: 'G0/1 must be a trunk on both switches. An access port only carries one VLAN.',
+    nodes: [N('S1', 'switch', 260, 100), N('S2', 'switch', 540, 100), N('Red1', 'pc', 130, 260), N('Blue1', 'pc', 320, 260), N('Red2', 'pc', 480, 260), N('Blue2', 'pc', 670, 260)], links: [['S1', 'G0/1', 'S2', 'G0/1'], ['Red1', 'Fa0', 'S1', 'Fa0/1'], ['Blue1', 'Fa0', 'S1', 'Fa0/2'], ['Red2', 'Fa0', 'S2', 'Fa0/1'], ['Blue2', 'Fa0', 'S2', 'Fa0/2']], lock: ['Red1', 'Red2', 'Blue1', 'Blue2'], feat: [],
+    set: { Red1: H('10.0.10.1/24'), Red2: H('10.0.10.2/24'), Blue1: H('10.0.20.1/24'), Blue2: H('10.0.20.2/24'), S1: S({ 'G0/1': A(), 'Fa0/1': A('10'), 'Fa0/2': A('20') }), S2: S({ 'G0/1': A(), 'Fa0/1': A('10'), 'Fa0/2': A('20') }) }, goals: [['Red1', 'Red2', 1], ['Blue1', 'Blue2', 1]], fix: s => { s.S1.ports['G0/1'] = T(); s.S2.ports['G0/1'] = T(); } },
+  { t: 'The guest list', lesson: 'trunk', brief: 'Red works on both floors, blue does not. The trunk has a list of allowed VLANs.', hint: 'Compare the allowed list of G0/1 on both switches. A VLAN has to be on the list on both sides. Then check the VLAN number of the port of Blue2.',
+    nodes: [N('S1', 'switch', 260, 100), N('S2', 'switch', 540, 100), N('Red1', 'pc', 130, 260), N('Blue1', 'pc', 320, 260), N('Red2', 'pc', 480, 260), N('Blue2', 'pc', 670, 260)], links: [['S1', 'G0/1', 'S2', 'G0/1'], ['Red1', 'Fa0', 'S1', 'Fa0/1'], ['Blue1', 'Fa0', 'S1', 'Fa0/2'], ['Red2', 'Fa0', 'S2', 'Fa0/1'], ['Blue2', 'Fa0', 'S2', 'Fa0/2']], lock: ['Red1', 'Red2', 'Blue1', 'Blue2'], feat: [],
+    set: { Red1: H('10.0.10.1/24'), Red2: H('10.0.10.2/24'), Blue1: H('10.0.20.1/24'), Blue2: H('10.0.20.2/24'), S1: S({ 'G0/1': T('10,20'), 'Fa0/1': A('10'), 'Fa0/2': A('20') }), S2: S({ 'G0/1': T('10'), 'Fa0/1': A('10'), 'Fa0/2': A('2') }) }, goals: [['Red1', 'Red2', 1], ['Blue1', 'Blue2', 1]], fix: s => { s.S2.ports['G0/1'].allowed = '10,20'; s.S2.ports['Fa0/2'].vlan = '20'; } },
+  { t: 'Router on a stick', lesson: 'stick', brief: 'Red and blue may finally talk, through one router port. The red half is done. Build the blue half.', hint: 'Two things: S1 needs a trunk toward the router, and R1 needs a subinterface for VLAN 20 with the gateway address of Blue, 10.0.20.254/24.',
+    nodes: [N('R1', 'router', 400, 70), N('S1', 'switch', 400, 180), N('Red', 'pc', 200, 290), N('Blue', 'pc', 600, 290)], links: [['R1', 'G0/0', 'S1', 'G0/1'], ['Red', 'Fa0', 'S1', 'Fa0/1'], ['Blue', 'Fa0', 'S1', 'Fa0/2']], lock: ['Red', 'Blue'], feat: ['subs'],
+    set: { Red: H('10.0.10.1/24', '10.0.10.254'), Blue: H('10.0.20.1/24', '10.0.20.254'), S1: S({ 'G0/1': A(), 'Fa0/1': A('10'), 'Fa0/2': A('20') }), R1: R({ 'G0/0': P() }, { subs: [{ port: 'G0/0', vlan: '10', ip: '10.0.10.254/24' }] }) }, goals: [['Red', 'Blue', 1], ['Blue', 'Red', 1]], fix: s => { s.S1.ports['G0/1'] = T(); s.R1.subs.push({ port: 'G0/0', vlan: '20', ip: '10.0.20.254/24' }); } },
+  { t: 'No road back', lesson: 'static', brief: 'R1 knows the way to PC2. The message arrives, and then the answer gets lost.', hint: 'R2 needs a route to the network of PC1, 192.168.1.0/24. The next hop is the address of R1 on the link between them.',
+    nodes: [N('R1', 'router', 270, 100), N('R2', 'router', 530, 100), N('PC1', 'pc', 130, 250), N('PC2', 'pc', 670, 250)], links: [['R1', 'G0/1', 'R2', 'G0/1'], ['PC1', 'Fa0', 'R1', 'G0/0'], ['PC2', 'Fa0', 'R2', 'G0/0']], lock: ['PC1', 'PC2', 'R1'], feat: ['routes'],
+    set: { PC1: H('192.168.1.10/24', '192.168.1.1'), PC2: H('192.168.2.10/24', '192.168.2.1'), R1: R({ 'G0/0': P('192.168.1.1/24'), 'G0/1': P('10.0.0.1/30') }, { routes: [{ net: '192.168.2.0/24', via: '10.0.0.2' }] }), R2: R({ 'G0/0': P('192.168.2.1/24'), 'G0/1': P('10.0.0.2/30') }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.R2.routes.push({ net: '192.168.1.0/24', via: '10.0.0.1' }); } },
+  { t: 'Round and round', lesson: 'static', brief: 'Two routers send the message back and forth until it dies. Stop the loop.', hint: 'Look at the routes of R2. For the network of PC3, it points back to R1. It should point to R3, whose address on that link is 10.0.23.2.',
+    nodes: [N('R1', 'router', 180, 100), N('R2', 'router', 400, 100), N('R3', 'router', 620, 100), N('PC1', 'pc', 180, 250), N('PC3', 'pc', 620, 250)], links: [['R1', 'G0/1', 'R2', 'G0/1'], ['R2', 'G0/2', 'R3', 'G0/2'], ['PC1', 'Fa0', 'R1', 'G0/0'], ['PC3', 'Fa0', 'R3', 'G0/0']], lock: ['PC1', 'PC3', 'R1'], feat: ['routes'],
+    set: { PC1: H('192.168.1.10/24', '192.168.1.1'), PC3: H('192.168.3.10/24', '192.168.3.1'), R1: R({ 'G0/0': P('192.168.1.1/24'), 'G0/1': P('10.0.12.1/30') }, { routes: [{ net: '0.0.0.0/0', via: '10.0.12.2' }] }), R2: R({ 'G0/1': P('10.0.12.2/30'), 'G0/2': P('10.0.23.1/30') }, { routes: [{ net: '192.168.1.0/24', via: '10.0.12.1' }, { net: '192.168.3.0/24', via: '10.0.12.1' }] }), R3: R({ 'G0/0': P('192.168.3.1/24'), 'G0/2': P('10.0.23.2/30') }, { routes: [{ net: '0.0.0.0/0', via: '10.0.23.1' }] }) }, goals: [['PC1', 'PC3', 1]], fix: s => { s.R2.routes[1].via = '10.0.23.2'; } },
+  { t: 'Bodyguard', lesson: 'extacl', brief: 'The guest may open the web page of the server, but nothing else. The staff PC may do everything. Rules are read from top to bottom, and everything else is refused.', hint: 'Order matters. First permit web from the guest network 10.0.9.0/24, then deny everything from it, then permit any. Do not forget to turn the list on for the port where the guest comes in.',
+    nodes: [N('R1', 'router', 400, 100), N('Guest', 'laptop', 160, 250), N('Staff', 'pc', 400, 270), N('Server', 'server', 640, 240)], links: [['Guest', 'Fa0', 'R1', 'G0/0'], ['Staff', 'Fa0', 'R1', 'G0/1'], ['Server', 'Fa0', 'R1', 'G0/2']], lock: ['Guest', 'Staff', 'Server'], feat: ['acl'],
+    set: { Guest: H('10.0.9.10/24', '10.0.9.1'), Staff: H('10.0.1.10/24', '10.0.1.1'), Server: H('10.0.5.10/24', '10.0.5.1'), R1: R({ 'G0/0': P('10.0.9.1/24'), 'G0/1': P('10.0.1.1/24'), 'G0/2': P('10.0.5.1/24') }, { rules: [{ act: 'permit', svc: 'any', src: 'any', dst: 'any' }] }) }, goals: [['Guest', 'Server', 1, 'web'], ['Guest', 'Server', 0], ['Guest', 'Staff', 0], ['Staff', 'Server', 1]], fix: s => { s.R1.ports['G0/0'].acl = true; s.R1.rules = [{ act: 'permit', svc: 'web', src: '10.0.9.0/24', dst: 'any' }, { act: 'deny', svc: 'any', src: '10.0.9.0/24', dst: 'any' }, { act: 'permit', svc: 'any', src: 'any', dst: 'any' }]; } },
+  { t: 'One public address', lesson: 'nat', brief: 'The provider does not know your private network, so no answer comes back. Hide the PCs behind the public address of R1.', hint: 'NAT needs to know which side is which. The port toward the PCs is inside, and the port toward the provider is outside.',
+    nodes: [N('ISP', 'router', 530, 90), N('R1', 'router', 290, 90), N('Web', 'server', 660, 230), N('PC1', 'pc', 140, 240)], links: [['R1', 'G0/1', 'ISP', 'G0/1'], ['PC1', 'Fa0', 'R1', 'G0/0'], ['Web', 'Fa0', 'ISP', 'G0/0']], lock: ['PC1', 'ISP', 'Web'], feat: ['routes', 'nat'],
+    set: { PC1: H('192.168.1.10/24', '192.168.1.1'), Web: H('198.51.100.10/24', '198.51.100.1'), R1: R({ 'G0/0': P('192.168.1.1/24'), 'G0/1': P('203.0.113.2/30') }, { routes: [{ net: '0.0.0.0/0', via: '203.0.113.1' }] }), ISP: R({ 'G0/0': P('198.51.100.1/24'), 'G0/1': P('203.0.113.1/30') }) }, goals: [['PC1', 'Web', 1, 'web']], fix: s => { s.R1.ports['G0/0'].nat = 'inside'; s.R1.ports['G0/1'].nat = 'outside'; } },
+  { t: 'Monday morning', lesson: 'trouble', brief: 'Nothing works and everyone is calling you. There are five faults in this network. Work from near to far.', hint: 'Look at: the gateway of Anna, the VLAN of Ben on S1, the trunk on S1, one router port that is off, and the route on R2.',
+    nodes: [N('R1', 'router', 290, 70), N('R2', 'router', 540, 70), N('S1', 'switch', 290, 180), N('Anna', 'pc', 150, 300), N('Ben', 'pc', 430, 300), N('Server', 'server', 670, 220)], links: [['R1', 'G0/1', 'R2', 'G0/1'], ['S1', 'G0/1', 'R1', 'G0/0'], ['Anna', 'Fa0', 'S1', 'Fa0/1'], ['Ben', 'Fa0', 'S1', 'Fa0/2'], ['Server', 'Fa0', 'R2', 'G0/0']], lock: ['Server'], feat: ['subs', 'routes'],
+    set: { Anna: H('10.1.10.5/24', '10.1.20.1'), Ben: H('10.1.20.5/24', '10.1.20.1'), Server: H('10.9.0.10/24', '10.9.0.1'), S1: S({ 'G0/1': T('20'), 'Fa0/1': A('10'), 'Fa0/2': A('2') }), R1: R({ 'G0/0': P(), 'G0/1': P('10.0.0.1/30') }, { subs: [{ port: 'G0/0', vlan: '10', ip: '10.1.10.1/24' }, { port: 'G0/0', vlan: '20', ip: '10.1.20.1/24' }], routes: [{ net: '10.9.0.0/24', via: '10.0.0.2' }] }), R2: R({ 'G0/0': P('10.9.0.1/24', { on: false }), 'G0/1': P('10.0.0.2/30') }, { routes: [{ net: '10.1.0.0/16', via: '10.0.0.5' }] }) },
+    goals: [['Anna', 'Ben', 1], ['Anna', 'Server', 1], ['Ben', 'Server', 1]], faults: [s => { s.Anna.gw = '10.1.10.1'; }, s => { s.S1.ports['Fa0/2'].vlan = '20'; }, s => { s.S1.ports['G0/1'].allowed = '10,20'; }, s => { s.R2.ports['G0/0'].on = true; }, s => { s.R2.routes[0].via = '10.0.0.1'; }], fix(s) { this.faults.forEach(f => f(s)); } },
+];
+
+const Game = {
+  cidr(s) { const [a, l] = String(s || '').trim().split(/[/ ]+/), ip = Net.ip(a || ''), len = l == null ? null : Net.len(l); return ip === null || len === null ? null : { ip, len }; },
+  list(s) { return String(s || '').split(',').flatMap(x => { const [a, b] = x.split('-').map(Number); return b ? Array.from({ length: Math.min(b - a + 1, 4094) }, (_, i) => a + i) : a ? [a] : []; }); },
+  type: t => /^(router|switch)$/.test(t) ? t : 'host',
+  net(l, set) { // editable state -> engine
+    const n = { dev: {}, links: l.links };
+    for (const x of l.nodes) {
+      const s = set[x.id], t = Game.type(x.type), D = n.dev[x.id] = { id: x.id, type: t, ports: {}, ifs: [], routes: [], acls: {}, nat: null };
+      if (t === 'host') { D.ports.Fa0 = { up: true }; const c = Game.cidr(s.ip); D.ifs.push({ name: 'Fa0', port: 'Fa0', ip: c?.ip ?? null, len: c?.len ?? 32 }); D.gw = Net.ip(s.gw || ''); }
+      else if (t === 'switch') for (const [p, c] of Object.entries(s.ports)) D.ports[p] = { up: true, mode: c.mode, vlan: +c.vlan || 1, native: 1, allowed: c.allowed?.trim() ? Game.list(c.allowed) : null };
+      else {
+        for (const [p, c] of Object.entries(s.ports)) {
+          D.ports[p] = { up: c.on }; const a = Game.cidr(c.ip), e = { aclIn: c.acl ? 'list' : null, nat: c.nat || null };
+          if (a) D.ifs.push({ name: p, port: p, ip: a.ip, len: a.len, ...e });
+          for (const u of s.subs.filter(u => u.port === p)) { const b = Game.cidr(u.ip); if (b) D.ifs.push({ name: `${p}.${u.vlan}`, port: p, tag: +u.vlan, ip: b.ip, len: b.len, ...e }); }
+        }
+        for (const r of s.routes) { const c = Game.cidr(r.net), v = Net.ip(r.via || ''); if (c && v !== null) D.routes.push({ net: Net.net(c.ip, c.len), len: c.len, via: v, ad: 1 }); }
+        const sp = v => { if (/^\s*any\s*$/i.test(v)) return 'any'; const c = Game.cidr(v) || Game.cidr(v + '/32'); return c ? [Net.net(c.ip, c.len), 2 ** (32 - c.len) - 1] : [0, 0]; };
+        D.acls.list = s.rules.map(r => ({ act: r.act, src: sp(r.src), dst: sp(r.dst), ...(r.svc === 'web' ? { proto: 'tcp', port: 80 } : r.svc === 'ping' ? { proto: 'icmp' } : {}) }));
+        const o = D.ifs.find(i => i.nat === 'outside'); if (o) { D.nat = { statics: [], list: 'all', via: o.name }; D.acls.all = [{ act: 'permit' }]; }
+      }
+    }
+    return n;
+  },
+  try(l, set, [src, dst, want, svc]) { const r = svc === 'web' ? Net.ping(Game.net(l, set), src, dst, 'tcp', 80) : Net.ping(Game.net(l, set), src, dst); return { ...r, pass: r.ok === !!want }; },
+};
+if (typeof globalThis !== 'undefined') Object.assign(globalThis, { LEVELS, Game });

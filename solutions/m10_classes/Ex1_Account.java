@@ -1,0 +1,39 @@
+package m10_classes;
+
+import check.Check;
+
+public class Ex1_Account {
+
+    static class Account {
+        String owner;
+        double balance;
+
+        Account(String owner) {
+            this.owner = owner;
+        }
+
+        void deposit(double amount) {
+            balance += amount;
+        }
+
+        boolean withdraw(double amount) {
+            if (amount > balance) return false;
+            balance -= amount;
+            return true;
+        }
+    }
+
+    // ---------------- checks (no need to change) ----------------
+    public static void main(String[] args) {
+        Account a = new Account("Ana");
+        Account b = new Account("Ben");
+        Check.equal("owner is saved", "Ana", () -> a.owner);
+        Check.equal("deposit 100", 100.0, () -> { a.deposit(100); return a.balance; });
+        Check.equal("withdraw 30 works", true, () -> a.withdraw(30));
+        Check.equal("70 is left", 70.0, () -> a.balance);
+        Check.equal("withdraw 500 is refused", false, () -> a.withdraw(500));
+        Check.equal("still 70", 70.0, () -> a.balance);
+        Check.equal("Ben is not affected", 0.0, () -> b.balance);
+        Check.done();
+    }
+}

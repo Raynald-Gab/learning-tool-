@@ -1,0 +1,2 @@
+window.JAVA_PROGRESS={
+};

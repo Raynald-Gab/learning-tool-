@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java course</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1a24);--ink:light-dark(#14242f,#e3ebf0);--soft:light-dark(#526573,#9db0bd);--line:light-dark(#d5dee4,#263a48);
+--panel:light-dark(#eef4f8,#132532);--blue:light-dark(#0c4a73,#8cc8f0);--field:#0c4a73;--deep:#08304c;--hot:#f36b2c;--hot-ink:light-dark(#b8430c,#ff9a68);
+--ok:light-dark(#17703f,#6bd195);--mono:'JetBrains Mono',Consolas,'Cascadia Mono',monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 Figtree,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:4px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+code,pre{font-family:var(--mono)}
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;display:flex;gap:14px;align-items:center;padding:8px max(16px,2vw);min-height:60px}
+header a{color:#fff;text-decoration:none;font-weight:800;font-size:19px;flex:none}
+#find{flex:1;max-width:420px;margin-left:auto;position:relative}
+#q{width:100%;height:44px;border:1px solid #ffffff40;border-radius:8px;background:#ffffff14;color:#fff;padding:0 14px;font-size:16px}
+#q::placeholder{color:#c4d6e2}
+#hits{position:absolute;top:50px;right:0;width:min(460px,92vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #0005;max-height:70vh;overflow:auto;padding:6px}
+#hits:empty{display:none}
+#hits a{display:block;color:var(--ink);font-size:16px;font-weight:600;padding:9px 12px;border-radius:6px}
+#hits a:hover{background:var(--panel)}#hits small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+#hits p{margin:10px 12px}
+#menu{display:none;height:44px;border:1px solid #ffffff40;border-radius:8px;background:none;padding:0 14px;font-weight:600}
+/* frame */
+#frame{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.home #frame{display:block}.home nav,.home #menu{display:none}
+nav{border-right:1px solid var(--line);position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:18px 10px 40px;font-size:15px}
+nav h2{font-size:14px;color:var(--soft);font-weight:600;padding:16px 12px 6px}
+nav a{display:flex;gap:10px;align-items:baseline;padding:7px 12px;border-radius:7px;text-decoration:none;color:var(--ink)}
+nav a b{font-weight:500;flex:1}nav a i{font-style:normal;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+nav a:hover{background:var(--panel)}nav a[aria-current]{background:var(--field);color:#fff}nav a[aria-current] i{color:#fff}
+nav a.full i{color:var(--ok);font-weight:700}nav a.full[aria-current] i{color:#fff}
+/* home */
+.hero{background:var(--field);color:#fff;padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.hero>div{max-width:1200px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:800;line-height:1.04}
+.hero p{font-size:18px;max-width:46ch;color:#dbe9f2}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:9px;background:var(--hot);color:#1d0b02;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{background:#ff8248}
+.meter{height:10px;border-radius:5px;background:#ffffff2b;margin:26px 0 8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--hot)}
+.editor{background:#0b1720;border-radius:12px;box-shadow:0 26px 60px #001a2c99;overflow:hidden;font:14px/1.6 var(--mono);color:#d7e3ea}
+.editor div{padding:10px 18px;background:#152633;color:#b6c7d2;display:flex;justify-content:space-between;gap:10px}.editor div b{color:#fff;background:#2b7a4b;border-radius:5px;padding:0 10px;font-weight:600}
+.editor pre{margin:0;padding:16px 18px;overflow-x:auto}.editor pre+pre{border-top:1px solid #2a4051;background:#08121a}
+.pass{color:#6bd195}.failx{color:#ff8d7a}
+.wrap{max-width:1200px;margin:auto;padding:clamp(32px,4vw,60px) max(5vw,16px)}
+@media(min-width:1260px){.wrap{padding-inline:0}}
+.wrap h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:18px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px}
+.steps strong{display:block;font-size:19px;margin-bottom:4px}
+.setup{background:var(--panel)}
+.part{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 40px;border-top:2px solid var(--ink);padding:18px 0 34px}
+.part h3{font-size:21px;font-weight:700}
+.part ul{list-style:none;margin:0;padding:0}
+.part li a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;padding:11px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.part li a:hover{background:var(--panel)}.part li span{color:var(--soft);font-variant-numeric:tabular-nums}.part li b{font-weight:600}
+.part li small{grid-column:2;color:var(--soft);font-size:15px;line-height:1.4}.part li .full{color:var(--ok);font-weight:700}
+/* lesson */
+main{outline:0}
+article{max-width:800px;margin:auto;padding:clamp(24px,4vw,52px) max(16px,3vw) 90px}
+article>.crumb{color:var(--soft);font-size:15px;margin:0 0 8px}
+article h1{font-size:clamp(32px,4.4vw,46px);font-weight:800;line-height:1.06}
+article .lead{font-size:20px;color:var(--soft);margin:12px 0 26px}
+article h2{font-size:27px;font-weight:700;margin:44px 0 12px}article h3{font-size:20px;margin:28px 0 8px}
+article li{margin:5px 0}
+:not(pre)>code{background:var(--panel);border-radius:4px;padding:.1em .35em;font-size:.88em;overflow-wrap:anywhere}
+.code{position:relative;margin:18px 0;background:#0b1720;color:#d7e3ea;border-radius:10px;overflow:hidden}
+.code pre{margin:0;padding:18px 20px;overflow-x:auto;font-size:15px;line-height:1.6;tab-size:4}
+.code .copy{position:absolute;right:8px;top:8px;border:1px solid #3b5364;background:#152633;color:#d7e3ea;border-radius:6px;font-size:13px;min-height:32px;padding:0 12px;cursor:pointer;opacity:0}
+.code:hover .copy,.copy:focus-visible{opacity:1}@media(hover:none){.code .copy{opacity:1}.code pre{padding-top:46px}.code.out pre{padding-top:4px}}
+.code.out{background:var(--panel);color:var(--ink);margin-top:-12px}.code.out span{display:block;font-size:13px;color:var(--soft);padding:10px 20px 0}.code.out pre{padding-top:4px}
+.k{color:#7cc4f5}.s{color:#f7b26d}.c{color:#8398a6;font-style:italic}.n{color:#b7dd8b}.t{color:#86dfc9}.a{color:#e4c46c}
+.table{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{border-bottom:2px solid var(--ink)}
+aside{background:light-dark(#fff1e8,#33201a);border-radius:10px;padding:4px 20px;margin:22px 0}
+.quiz{border:2px solid var(--blue);border-radius:12px;padding:20px 22px;margin:28px 0}.quiz h3{margin:0;color:var(--blue)}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";font-family:var(--mono)}details[open]>summary::before{content:"\2212"}
+.exs{background:var(--panel);margin:56px 0 0;padding:28px clamp(18px,3vw,34px) 12px;border-radius:14px}.exs>h2{margin:0}
+.ex{border-top:1px solid var(--line);padding:24px 0 14px;margin-top:20px}
+.ex h3{margin:0;font-size:22px}.ex .meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--soft);font-size:15px;margin:6px 0}
+.ex .score{font-weight:700;color:var(--hot-ink)}.ex .score.full{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 4px}.row label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.row input{width:20px;height:20px;accent-color:var(--hot)}
+.path{font:14px var(--mono);color:var(--soft);overflow-wrap:anywhere;margin:8px 0}
+.exs :not(pre)>code{background:light-dark(#dce7ee,#1f3646)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}.pager a{text-decoration:none;font-weight:700;font-size:18px;padding:14px 0;border-top:2px solid var(--ink)}.pager a:last-child{text-align:right;grid-column:2}.pager small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+@media(max-width:980px){#frame{display:block}nav{display:none;position:fixed;inset:60px 0 0;z-index:4;background:var(--bg);border:0;height:auto}.open nav{display:block}#menu{display:block}.home #menu{display:none}}
+@media(max-width:800px){.hero>div,.part{grid-template-columns:minmax(0,1fr)}header a span{display:none}}
+@media(max-width:560px){body:not(.home) .other{display:none}header{gap:10px}#menu{padding:0 10px}}
+</style>
+</head>
+<body>
+<header><button id="menu" type="button" aria-expanded="false">Lessons</button><a href="#home">Java<span> course</span></a><a class="other" href="packet-tracer/index.html" style="font-weight:600;font-size:16px;opacity:.85">Packet Tracer</a>
+<div id="find"><input id="q" type="search" placeholder="Search lessons, like HashMap or switch" aria-label="Search lessons" autocomplete="off"><div id="hits"></div></div></header>
+<div id="frame"><nav aria-label="Lessons"></nav><main tabindex="-1"></main></div>
+<script src="progress.js"></script>
+<script>
+{
+const M=/*DATA*/[];
+const $=s=>document.querySelector(s),root=document.body,store={get(k){try{return localStorage.getItem('jc.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('jc.'+k,v)}catch{}}};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const score=e=>(window.JAVA_PROGRESS||{})[e.key];
+const isDone=e=>{const s=score(e);return s&&s[0]===s[1]||store.get('done.'+e.key)==='1'};
+const count=m=>m.ex.filter(isDone).length;
+const levels=['','Warm-up','Practice','Challenge'];
+const folder=location.protocol==='file:'?decodeURIComponent(location.pathname).replace(/^\/(?=[A-Za-z]:)/,'').replace(/[^/]*$/,''):null;
+const vs=p=>'vscode://file/'+encodeURI(folder+p);
+
+const KW='abstract|assert|boolean|break|byte|case|catch|char|class|continue|default|do|double|else|enum|extends|final|finally|float|for|if|implements|import|instanceof|int|interface|long|native|new|non-sealed|package|permits|private|protected|public|record|return|sealed|short|static|super|switch|synchronized|this|throw|throws|transient|try|var|void|volatile|when|while|yield|true|false|null';
+const RX=new RegExp('("""[\\s\\S]*?"""|"(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])+\')|(//[^\\n]*|/\\*[\\s\\S]*?\\*/)|(@\\w+)|\\b('+KW+')\\b|\\b(\\d[\\d_]*(?:\\.\\d+)?[LlfFdD]?|0x[0-9a-fA-F]+)\\b|\\b([A-Z]\\w*)\\b','g');
+function paint(t){let o='',i=0;for(const m of t.matchAll(RX)){o+=esc(t.slice(i,m.index));const c=['','s','c','a','k','n','t'][m.slice(1).findIndex(x=>x!==undefined)+1];o+=`<span class="${c}">${esc(m[0])}</span>`;i=m.index+m[0].length}return o+esc(t.slice(i))}
+function dress(el){el.querySelectorAll('code.java').forEach(c=>c.innerHTML=paint(c.textContent))}
+
+function drawNav(cur){
+  let p='';
+  $('nav').innerHTML=M.map(m=>{const h=m.part!==p?`<h2>${m.part}</h2>`:'';p=m.part;const d=count(m);
+    return h+`<a href="#${m.id}" class="${m.ex.length&&d===m.ex.length?'full':''}"${m.id===cur?' aria-current="page"':''}><i>${m.n}</i><b>${m.title}</b><i>${m.ex.length?d+'/'+m.ex.length:''}</i></a>`}).join('');
+}
+function home(){
+  const all=M.flatMap(m=>m.ex),d=all.filter(isDone).length,last=M.find(m=>m.id===store.get('last'));
+  const parts=[...new Set(M.map(m=>m.part))];
+  return `<section class="hero"><div><div><h1>Learn Java by writing Java</h1>
+<p>${M.length} lessons take you from your first program to threads, streams and web servers. Read a lesson here, then solve its exercises in VS Code. Each one checks your answer when you run it.</p>
+<div class="meter"><i style="width:${all.length?d/all.length*100:0}%"></i></div><p style="margin:0 0 22px">${d} of ${all.length} exercises done</p>
+<a class="btn" href="#${(last||M[0]).id}">${last?`Continue with lesson ${last.n}`:'Start lesson 1'}</a></div>
+<div class="editor"><div><span>Ex1_AddTwo.java</span><b>Run</b></div><pre><code class="java">static int add(int a, int b) {
+    // TODO: return the sum of a and b
+    return a + a;
+}</code></pre><pre><span class="pass">PASS</span>  add(2, 2)
+<span class="failx">FAIL</span>  add(2, 3)
+      expected 5
+      but got   4
+
+1 of 2 checks passed.</pre></div></div></section>
+<section class="setup"><div class="wrap"><h2>How it works</h2><ol class="steps">
+<li><strong>Open the folder in VS Code</strong>Choose File, Open Folder, then <code>java-course</code>. Opening this exact folder lets VS Code find the exercises.</li>
+<li><strong>Read, then code</strong>Every exercise has an Open in VS Code button. Replace the parts marked <code>TODO</code>.</li>
+<li><strong>Run it</strong>Click Run above <code>main</code>. If that fails, type <code>.\\run 1 2</code> in the terminal for lesson 1, exercise 2.</li>
+<li><strong>Come back here</strong>When every check passes, the exercise is ticked on this page by itself.</li></ol></div></section>
+<div class="wrap"><h2>All lessons</h2>${parts.map(p=>`<section class="part"><h3>${p}</h3><ul>${M.filter(m=>m.part===p).map(m=>{const c=count(m);
+return `<li><a href="#${m.id}"><span>${m.n}</span><b>${m.title}</b><span class="${m.ex.length&&c===m.ex.length?'full':''}">${m.ex.length?`${c}/${m.ex.length}`:''}</span><small>${m.summary}</small></a></li>`}).join('')}</ul></section>`).join('')}</div>`;
+}
+function exHead(e){const s=score(e),full=s&&s[0]===s[1];return s?`<span class="score${full?' full':''}">${full?'All checks':s[0]+' of '+s[1]+' checks'} passed</span>`:''}
+function lesson(m){
+  const prev=M[m.n-2],next=M[m.n];
+  return `<article><p class="crumb">${m.part}, lesson ${m.n}</p><h1>${m.title}</h1><p class="lead">${m.summary}</p>${m.html}
+${m.ex.length?`<section class="exs"><h2>Exercises</h2>${m.ex.map((e,i)=>`<div class="ex" id="ex${i+1}"><h3>${m.n}.${i+1} ${esc(e.title)}</h3><div class="meta"><span>${levels[e.level]}</span><span data-score="${e.key}">${exHead(e)}</span></div>${e.goal}
+<div class="row">${folder?`<a class="btn" href="${vs(e.file)}">Open in VS Code</a>`:''}<label><input type="checkbox" data-k="${e.key}"${isDone(e)?' checked':''}> Done</label></div>
+<p class="path">${e.file}, or run it with .\\run ${m.n} ${i+1}</p>
+<details><summary>Hint</summary>${e.hint}</details><details><summary>Solution (try it yourself first)</summary><div class="code"><button type="button" class="copy">Copy</button><pre><code class="java">${esc(e.code)}</code></pre></div></details></div>`).join('')}</section>`:''}
+<div class="pager">${prev?`<a href="#${prev.id}"><small>Previous</small>${prev.title}</a>`:''}${next?`<a href="#${next.id}"><small>Next</small>${next.title}</a>`:''}</div></article>`;
+}
+function show(){
+  const [id,sec]=location.hash.slice(1).split('/'),m=M.find(x=>x.id===id);
+  root.classList.toggle('home',!m);root.classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
+  $('main').innerHTML=m?lesson(m):home();dress($('main'));
+  if(m){store.set('last',m.id);drawNav(m.id);$('nav [aria-current]')?.scrollIntoView({block:'nearest'})}
+  document.title=m?`${m.title} - Java course`:'Java course';
+  const t=sec&&document.getElementById(sec);t?t.scrollIntoView():scrollTo(0,0);
+}
+function refresh(){ // picks up scores saved by VS Code runs, without losing your place
+  const s=document.createElement('script');s.src='progress.js?t='+Date.now();
+  s.onload=()=>{s.remove();const m=M.find(x=>x.id===location.hash.slice(1).split('/')[0]);
+    if(!m)return show0();
+    drawNav(m.id);for(const e of m.ex){const h=$(`[data-score="${e.key}"]`),c=$(`[data-k="${e.key}"]`);if(h)h.innerHTML=exHead(e);if(c)c.checked=isDone(e)}};
+  s.onerror=()=>s.remove();document.head.append(s);
+}
+function show0(){const y=scrollY;$('main').innerHTML=home();dress($('main'));scrollTo(0,y)}
+addEventListener('hashchange',show);addEventListener('focus',refresh);
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.copy');
+  if(c){navigator.clipboard.writeText(c.parentElement.querySelector('pre').textContent).then(()=>c.textContent='Copied',()=>c.textContent='Press Ctrl+C');setTimeout(()=>c.textContent='Copy',1500)}
+  if(!e.target.closest('#find'))$('#hits').innerHTML='';
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){store.set('done.'+k,e.target.checked?'1':'0');drawNav(location.hash.slice(1).split('/')[0])}});
+$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',root.classList.toggle('open'));
+const tmp=document.createElement('div');
+const idx=M.flatMap(m=>{tmp.innerHTML=m.html;const out=[{m,h:m.title,id:'',t:m.summary}];let cur=out[0];for(const n of tmp.children){if(n.tagName==='H2'){cur={m,h:n.textContent,id:n.id,t:''};out.push(cur)}else cur.t+=' '+n.textContent}m.ex.forEach((e,i)=>out.push({m,h:`Exercise ${m.n}.${i+1}: ${e.title}`,id:'ex'+(i+1),t:''}));return out});
+$('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(q.length<2){$('#hits').innerHTML='';return}
+  const r=idx.map(x=>({x,s:x.h.toLowerCase().includes(q)?2:x.t.toLowerCase().includes(q)?1:0})).filter(a=>a.s).sort((a,b)=>b.s-a.s).slice(0,12);
+  $('#hits').innerHTML=r.length?r.map(({x})=>`<a href="#${x.m.id}${x.id?'/'+x.id:''}">${esc(x.h)}<small>Lesson ${x.m.n}, ${x.m.title}</small></a>`).join(''):'<p>Nothing found. Try a shorter word.</p>'};
+$('#hits').onclick=()=>{setTimeout(()=>{$('#hits').innerHTML='';$('#q').value=''})};
+$('#q').onkeydown=e=>{if(e.key==='Enter')$('#hits a')?.click();if(e.key==='Escape')$('#hits').innerHTML=''};
+show();
+}
+</script>
+</body>
+</html>

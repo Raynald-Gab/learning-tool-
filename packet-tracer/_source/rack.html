@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>/*TITLE*/</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06231f;--field:#0b3d35;--panel:#0d2f2a;--line:#2a5d53;--ink:#eaf6f3;--soft:#a5c9c1;--hot:#f7823f;--ok:#6fdc9b;--bad:#ff8d7a;--mono:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}h1,h2,h3{margin:0;line-height:1.15}a{color:var(--ink)}[hidden]{display:none!important}code,pre{font-family:var(--mono)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:4px}
+header{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center;padding:6px max(16px,2vw);min-height:60px;border-bottom:1px solid var(--line)}
+header strong{font-weight:800;font-size:19px;margin-right:auto}header a,header button{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:none}header a:hover,header button:hover{text-decoration:underline}
+#swap{border:2px solid var(--hot);border-radius:9px;padding:0 14px}#swap:hover{background:var(--hot);color:#1d0b02;text-decoration:none}
+.btn{min-height:48px;padding:0 20px;border-radius:9px;border:0;background:var(--hot);color:#1d0b02;font-weight:700;cursor:pointer}.btn:hover{background:#ff9a62}.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:none;border:2px solid var(--soft);color:var(--ink)}.btn.alt:hover{background:var(--panel)}
+#pick{max-width:1100px;width:100%;margin:auto;padding:clamp(28px,5vw,64px) 16px}#pick h1{font-size:clamp(34px,5vw,54px);font-weight:800}#pick>p{font-size:18px;color:var(--soft);max-width:62ch;margin:12px 0 26px}
+#lv{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+#lv button{width:100%;height:100%;min-height:76px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:0 8px}
+#lv button:hover{border-color:var(--hot)}#lv i{font:600 18px var(--mono);color:var(--soft)}#lv b{font-weight:600;line-height:1.25}#lv span{grid-column:2;color:var(--hot);font-size:16px;letter-spacing:2px;min-height:22px}#lv .no{color:var(--line)}
+#play{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 370px}
+.left{display:flex;flex-direction:column}.top{padding:14px max(16px,2vw) 8px}.top h1{font-size:26px;font-weight:800}.top p{margin:4px 0 0;max-width:78ch;color:var(--soft)}
+#data{display:flex;flex-wrap:wrap;gap:2px 24px;margin:8px 0 0;font-size:15.5px}#data div{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}#data dt{color:var(--soft)}#data dd{margin:0;font:600 14.5px var(--mono)}
+.tools{display:flex;flex-wrap:wrap;gap:8px 26px;padding:4px max(16px,2vw) 10px}.tools>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tools b{font-size:15px;color:var(--soft);font-weight:600}.tools span{font-size:15px;color:var(--soft)}
+.sm{min-height:42px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 12px;cursor:pointer;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}.sm:hover{border-color:var(--hot)}.sm[aria-pressed=true],.sm.go{background:var(--hot);color:#1d0b02;border-color:var(--hot)}.sm.go:hover{background:#ff9a62}.sm small{font-size:13px;opacity:.8}.key i{width:18px;height:6px;border-radius:3px;flex:none}
+#stage{flex:1;position:relative;min-height:420px;background:#030807;overflow:hidden}
+.right{background:var(--panel);border-left:1px solid var(--line)}#job{padding:18px 20px;border-bottom:1px solid var(--line)}#side{padding:18px 20px}
+.goals{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}.goals li{display:flex;gap:10px;align-items:baseline;line-height:1.35}.goals b{font:600 14px var(--mono);width:40px;flex:none;color:var(--soft)}.goals .y b{color:var(--ok)}.goals .n b{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#msg{min-height:51px;margin:12px 0 0}#msg.y{color:var(--ok);font-weight:600}#msg.n{color:#ffc3b8}
+#side h2{font-size:21px;margin-bottom:4px}#side h3{font-size:16px;margin:20px 0 8px}#side p{margin:6px 0;color:var(--soft);font-size:16px}#side ol{padding-left:22px;margin:8px 0;display:grid;gap:8px}#side code{color:var(--ink);font-size:14.5px}#side pre{margin:6px 0 0;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}#side .row+p,#side p+.row{margin-top:10px}
+.tg{display:flex;gap:10px;align-items:center;min-height:42px;font-size:15.5px;font-weight:600;cursor:pointer}.tg input{width:20px;height:20px;accent-color:var(--hot);flex:none}
+.f{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:10px;font-size:15.5px;font-weight:600;margin:6px 0}.f select,.f input{height:44px;width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:0 10px}.f input{font:16px var(--mono)}
+.use{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer;font-size:15.5px;line-height:1.35}.use:hover{border-color:var(--hot)}.use i{flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px}.grid button{min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--bg);cursor:pointer;font:600 13.5px var(--mono);display:grid;place-items:center;align-content:center;gap:3px;padding:0}.grid button:hover{border-color:var(--hot)}.grid i,.led{width:9px;height:9px;border-radius:50%;display:inline-block}.grid .me{border-color:var(--hot);border-width:2px}
+.key{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:15.5px}.key li{display:flex;gap:10px;align-items:center}.key .led{width:10px;height:10px;border-radius:50%;margin:0 4px}
+#win{position:fixed;inset:0;background:#031411d9;display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}#win>div{background:var(--field);border-radius:16px;padding:30px;max-width:480px;width:100%;text-align:center}#win h2{font-size:32px}#win .st{font-size:46px;color:var(--hot);letter-spacing:6px;margin:6px 0}#win p{margin:8px 0;text-align:left}#win .row{justify-content:center;margin-top:20px}
+/* terminal */
+#term{display:flex;flex-direction:column;flex:none;height:44%;background:#030a08;border-top:3px solid var(--hot)}#term.big{height:78%}
+.tb{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px max(12px,1.4vw);background:var(--panel)}.tb label{font-size:15px;font-weight:600;color:var(--soft)}.tb select{height:42px;max-width:220px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-weight:600;font-size:15px}.tb .keys{display:flex;gap:6px;margin-right:auto}.tb .keys button{min-width:42px;justify-content:center;padding:0 9px}
+.body{position:relative;flex:1;min-height:0}#scr{position:absolute;inset:0;overflow:auto;padding:10px max(14px,1.4vw) 14px;font:14px/1.45 var(--mono);color:#b4d3ca;cursor:text}
+#lines div{white-space:pre;min-height:1.45em}#lines .me{color:#fff}#lines .nt{white-space:normal;font:500 15.5px/1.4 Figtree,'Segoe UI',sans-serif;color:#ffc9a8;border-left:3px solid var(--hot);padding:2px 0 2px 10px;margin:5px 0;max-width:min(100%,86ch)}
+#cmd{display:flex;align-items:baseline;color:#fff;margin:0}#pr{white-space:pre;flex:none}#in{flex:1;min-width:90px;border:0;outline:0;background:none;padding:0;margin:0;font:inherit;color:#fff;caret-color:var(--hot)}#in::placeholder{color:#7fa79c;opacity:1}#in.hide{color:transparent}#hid{font:500 15px Figtree,'Segoe UI',sans-serif;color:#ffc9a8;margin:4px 0 0}
+#sheet{position:absolute;inset:0;overflow:auto;background:var(--panel);padding:4px max(14px,1.4vw) 18px}#sheet h3{font-size:17px;margin:16px 0 6px}#sheet em{font-style:normal;font-size:14px;color:#1d0b02;background:var(--hot);border-radius:5px;padding:2px 8px;margin-left:8px}#sheet div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:6px}#sheet button{text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;cursor:pointer;display:grid;gap:2px;align-content:start}#sheet button:hover{border-color:var(--hot)}#sheet code{font-size:14px;overflow-wrap:anywhere}#sheet span{font-size:15px;color:var(--soft);line-height:1.35}
+/* 2D */
+#stage svg{width:100%;height:100%;display:block;position:absolute;inset:0;touch-action:manipulation;user-select:none}.un{font:600 13px var(--mono);fill:#aeb6c1;text-anchor:middle}
+.slot text{font:600 14px Figtree,sans-serif;fill:#59616c;text-anchor:middle;pointer-events:none}.slot.free{cursor:pointer}.slot.free rect{fill:#f7823f22;stroke:#f7823f;stroke-width:2;stroke-dasharray:7 6}.slot.free text{fill:#ffc9a8}.slot.free:hover rect{fill:#f7823f66}
+.dv{cursor:pointer}.hit{fill:transparent;cursor:pointer}.hit:hover{fill:#f7823f55;stroke:#f7823f;stroke-width:2}.busy .hit,.busy .dv{pointer-events:none}.cb{pointer-events:none}.cb path{fill:none;stroke-linejoin:round;stroke-linecap:round}.tag{font:700 10px var(--mono);fill:#fff;stroke:#0a0c0f;stroke-width:3.4;paint-order:stroke;text-anchor:middle}#rub{stroke-width:6;opacity:.85}
+.tw{animation:tw 1.9s steps(1) infinite}@keyframes tw{0%{opacity:1}55%{opacity:.35}62%{opacity:1}80%{opacity:.5}86%{opacity:1}}.fl{animation:fl .8s steps(1) infinite}@keyframes fl{50%{opacity:.12}}.arm{animation:ar 1s ease-in-out infinite alternate}@keyframes ar{to{stroke-opacity:.35}}
+/* 3D */
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;outline:none}.cam{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}.cam button{min-width:44px;min-height:44px;border:1px solid var(--line);background:#06231fd9;border-radius:8px;padding:0 12px;font-weight:600;cursor:pointer}.cam button:hover{border-color:var(--hot)}
+.how{position:absolute;left:12px;bottom:10px;margin:0;font-size:14.5px;color:#d3e4e0;background:#06231fc7;border-radius:7px;padding:4px 10px;pointer-events:none}#tip{position:absolute;pointer-events:none;background:#eaf6f3;color:#06231f;font-size:14.5px;font-weight:600;border-radius:6px;padding:3px 9px;white-space:nowrap;transform:translate(14px,-120%)}.no3d{padding:30px;max-width:50ch}
+@media(min-width:1001px){#play{flex:none;height:calc(100vh - 60px);min-height:560px;grid-template-rows:minmax(0,1fr)}.left{height:100%}.right{height:100%;overflow:auto}#stage{min-height:0}#play.term .top p{display:none}}
+@media(max-width:1000px){#play{display:block}.right{border:0}#stage{border-block:1px solid var(--line)}.flat #stage{height:auto;overflow-x:auto}.flat #stage svg{position:static;height:auto;min-width:640px}.deep #stage{min-height:max(62vh,420px)}
+#side.open{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:var(--panel);border-top:3px solid var(--hot);z-index:5}#play.sheet{padding-bottom:46vh}#play.sheet #msg:not(:empty){position:fixed;top:0;left:0;right:0;z-index:6;margin:0;min-height:0;padding:10px 16px;background:var(--field);border-bottom:2px solid var(--hot)}
+#term{position:fixed;left:0;right:0;bottom:var(--kb,0px);height:min(56vh,calc(100vh - var(--kb,0px)));z-index:7}#term.big{height:min(90vh,calc(100vh - var(--kb,0px)))}#play.term{padding-bottom:58vh}.deep #play.term #stage{min-height:max(42vh,220px)}#scr{font-size:13px}}
+#play.term .how{display:none}
+@media(max-width:700px){.how,.tb label{display:none}}
+@media(pointer:coarse){#in{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body class="/*CLASS*/">
+<header><strong>/*TITLE*/</strong><button type="button" id="toJobs">Jobs</button><a href="game.html">Network game</a><a href="index.html">Course</a><a id="swap" href="/*OTHER*/">/*SWAP*/</a></header>
+<section id="pick"><h1>Run the server rack</h1><p>Mount the devices, plug in the cables, and set them up in the terminal with real Cisco commands. Each job teaches one thing that network engineers do.</p><ol id="lv"></ol></section>
+<section id="play" hidden><div class="left"><div class="top"><h1 id="ti"></h1><p id="br"></p><dl id="data"></dl></div><div class="tools"><div id="shelf"></div><div id="kinds" role="group" aria-label="Cable type"></div><div><button type="button" class="sm" id="tt" data-act="term" aria-pressed="false"><code aria-hidden="true">&gt;_</code>Terminal</button></div></div><div id="stage"></div>
+<section id="term" aria-label="Terminal" hidden><div class="tb"><label for="td">Terminal of</label><select id="td" aria-label="Terminal of"></select><button type="button" class="sm" id="cl" data-act="sheet" aria-expanded="false" aria-controls="sheet">Commands</button><div class="keys"><button type="button" class="sm" data-key="?" aria-label="Question mark: show what can be typed">?</button><button type="button" class="sm" data-key="Tab" aria-label="Tab: complete the word">Tab</button><button type="button" class="sm" data-key="up" aria-label="Previous command">↑</button><button type="button" class="sm" data-key="z" aria-label="Control Z: leave configuration mode">Ctrl+Z</button></div><button type="button" class="sm" data-act="grow" id="gr">Larger</button><button type="button" class="sm" data-act="shut">Close</button></div>
+<div class="body"><div id="scr"><div id="lines" role="log" aria-live="polite"></div><form id="cmd" autocomplete="off"><label id="pr" for="in"></label><input id="in" type="text" aria-label="Command line" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send"></form><p id="hid" hidden>Nothing shows while you type a password. That is normal.</p></div><div id="sheet" hidden></div></div></section></div>
+<div class="right"><div id="job"><ul class="goals" id="goals"></ul><div class="row" id="btns"></div><p id="msg" role="status"></p></div><aside id="side" aria-label="Details"></aside></div></section>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden></div>
+/*LIBS*/
+<script>
+/*RACK*/
+/*FACE*/
+/*VIEW*/
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),R=Rack,esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('rk.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rk.'+k,JSON.stringify(v))}catch{}}};
+const star=n=>'★'.repeat(n)+'☆'.repeat(3-n),small=()=>matchMedia('(max-width:1000px)').matches,sleep=ms=>new Promise(q=>setTimeout(q,ms));
+let J,S,cur=-1,tries=0,hint=0,busy=false,run=0,kind='copper',hold=null,arm=null,sel=null,tested='',shown=false,fixed=null,was='',ready;
+let T=null,last=null,sess={},hi=null,draft=''; // the terminal: which device, and one session per device
+const inp=$('#in'),scr=$('#scr');
+const on={port,power,slot,device,console:openTerm,empty(){if(busy)return;if(arm||hold)say('');arm=hold=sel=null;refresh()}};
+
+function jobs(){run++;busy=false;cur=-1;T=null;sess={};$('#pick').hidden=false;$('#play').hidden=true;$('#win').hidden=true;const s=store.get('s2',{});
+  $('#swap').hash='';$('#lv').innerHTML=R.JOBS.map((l,i)=>`<li><button type="button" data-l="${i}" aria-label="Job ${i+1}, ${esc(l.t)}, ${s[i]?s[i]+' of 3 stars':'not done'}"><i>${i+1}</i><b>${esc(l.t)}</b><span${s[i]?'':' class="no"'}>${star(s[i]||0)}</span></button></li>`).join('');scrollTo(0,0)}
+function open(i,fresh){run++;busy=false;cur=i;J=R.JOBS[i];const s=fresh?null:store.get('n2');[S,tries,hint]=s&&s.i===i&&s.S?[s.S,s.tries,s.hint]:[J.set(),0,0];hold=arm=sel=T=last=fixed=null;sess={};tested='';shown=false;kind='copper';
+  $('#pick').hidden=true;$('#play').hidden=false;$('#win').hidden=true;$('#term').hidden=true;$('#play').classList.remove('term');$('#swap').hash=i+1;$('#ti').textContent=`${i+1}. ${J.t}`;$('#br').textContent=J.brief;$('#data').innerHTML=J.data.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  if(ready===undefined)ready=View.init($('#stage'),on);
+  buttons();goals();say('');refresh(true);if(ready)View.focus(null);scrollTo(0,0)}
+function buttons(){$('#btns').innerHTML=`<button type="button" class="btn" data-act="live"${busy?' disabled':''}>Go live</button><button type="button" class="btn alt" data-act="hint">${hint?'Show the answer':'Hint'}</button><button type="button" class="btn alt" data-act="reset">Start over</button>`}
+function goals(res=[]){$('#goals').innerHTML=J.goals.map((g,i)=>{const r=res[i];return `<li class="${r==null?'':r?'y':'n'}"><b>${r==null?'Goal':r?'OK':'NO'}</b><span>${esc(R.goalText(g))}</span></li>`}).join('')}
+function say(t,c=''){const m=$('#msg');m.className=c;m.textContent=t}
+// Draws everything again, and puts the keyboard focus back on the same button.
+function refresh(first){
+  if(cur<0)return;store.set('n2',{i:cur,S,tries,hint});
+  const a=document.activeElement,k=a?.closest('#side,.tools')&&(a.name&&a.form?`form.ip [name="${a.name}"]`:['take','kind','act','port','dev','pc','term','unit','rule','set'].map(n=>a.dataset[n]!=null&&`[data-${n}="${CSS.escape(a.dataset[n])}"]`).find(Boolean));
+  tools();side();if(T)devices();if(ready)View.draw(S,{hold,arm,sel,kind,busy,first,con:T&&!isPc(T)?T:null});if(k)($(k)||$('#side button'))?.focus()}
+function tools(){
+  const off=Object.entries(S.devs).filter(([,d])=>!d.u);
+  $('#shelf').innerHTML='<b>Shelf</b>'+(off.length?off.map(([id,d])=>`<button type="button" class="sm" data-take="${esc(id)}" aria-pressed="${hold===id}">${esc(id)}${R.size(d)>1?`<small>${R.size(d)} units</small>`:''}</button>`).join(''):'<span>empty</span>');
+  $('#kinds').innerHTML='<b>Cable</b>'+['copper','fibre'].map(k=>`<button type="button" class="sm" data-kind="${k}" aria-pressed="${kind===k}">${R.cap(k)}</button>`).join('');$('#tt').setAttribute('aria-pressed',!!T)}
+
+// ---- details of what is selected
+const other=(c,r)=>c.a===r?c.b:c.a,led=k=>`<i class="led" style="background:${R.LAMP[k]}"></i>`,isPc=id=>!S.devs[id]||S.devs[id].kind==='server';
+const LIGHT={up:'Green: the link works.',blocked:'Amber: a spare cable. Spanning tree keeps it closed to prevent a loop.',free:'Dim red: no cable.',off:'No light.'};
+function ends(r){const [d,p]=R.split(r),n=S.devs[d].kind==='panel'&&R.roomName(S,p);return R.refName(r)+(n?` (${n})`:'')}
+const termBtn=id=>`<button type="button" class="sm go" data-term="${esc(id)}">${isPc(id)?'Open the command prompt':'Open the terminal'}</button>`;
+// The IP settings of a PC or server, as in the window of its operating system.
+function ipForm(who){
+  const h=Os.hostNet(S,who),dh=!!h.dhcp&&fixed!==who,n=dh&&Os.net(S).dev[who];
+  return `<h3>IP settings of ${esc(R.the(who))}</h3><form class="ip" data-who="${esc(who)}"><label class="tg"><input type="checkbox" name="dhcp"${dh?' checked':''}>Get an address by DHCP</label>${dh?`<p>${n?.leased?`It got the address ${Net.str(n.ifs[0].ip)}.`:'No DHCP server has answered yet.'}</p>`:[['ip','IP address',h.ip],['mask','Mask',Net.str(Net.mask(h.len||24))],['gw','Gateway',h.gw]].map(([k,t,v])=>`<label class="f">${t}<input name="${k}" value="${esc(v||'')}" autocomplete="off" spellcheck="false"></label>`).join('')+'<button class="sm">Save</button>'}</form>`}
+function side(){
+  const el=$('#side'),L=R.look(S);let h='';
+  if(shown)h=`<h2>One way to do it</h2><ol>${J.answer.map(o=>`<li>${esc(R.say(o))}${o[0]==='type'?`<pre>${esc(o[2])}</pre>`:''}</li>`).join('')}</ol><button type="button" class="sm" data-act="close">Close</button>`;
+  else if(hold){const d=S.devs[hold],free=[];for(let u=R.H;u>0;u--)if(R.fits(S,hold,u))free.push(u);
+    h=`<h2>${esc(hold)}</h2><p>${esc(R.KIND[d.kind].about)}</p><h3>Put it in unit</h3><div class="grid">${free.map(u=>`<button type="button" data-unit="${u}">${R.size(d)>1?u+'-'+(u+R.size(d)-1):u}</button>`).join('')}</div>`}
+  else if(sel?.port)h=portSide(sel.port,L);
+  else if(sel?.pc)h=`<h2>${esc(sel.pc)}</h2><p>Its wire ends at port ${Os.roomOf(S,sel.pc)} of the patch panel.</p><div class="row">${termBtn(sel.pc)}</div>${ipForm(sel.pc)}`;
+  else if(sel?.dev){const id=sel.dev,d=S.devs[id],K=R.KIND[d.kind],used=R.PORTS[d.kind].map(p=>id+':'+p.id).filter(r=>R.cableAt(S,r)>=0);
+    h=`<h2>${esc(id)}</h2><p>${esc(K.about)}</p><div class="row">${Os.isCisco(d)||d.kind==='server'?termBtn(id):''}${K.power?`<button type="button" class="sm" data-act="power">Turn ${d.on?'off':'on'}</button>`:''}${View.name==='3D'?'<button type="button" class="sm" data-act="near">Look closer</button>':''}<button type="button" class="sm" data-act="unmount">Take out of the rack</button></div>`;
+    if(d.kind==='server')h+=ipForm(id);
+    if(d.kind==='firewall')h+=`<h3>Rules: who may start to talk to whom</h3>${Object.entries(d.rules).map(([k,v])=>`<label class="f">${k.replace('>',' to ')}<select data-set="rule" data-r="${esc(id)}" data-rule="${k}">${Object.entries(R.RULE).map(([x,t])=>`<option value="${x}"${x===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')}`;
+    if(used.length)h+='<h3>Ports in use</h3>'+used.map(r=>`<button type="button" class="use" data-port="${esc(r)}">${led(R.lamp(S,L,r))}<span>${esc(R.cap(R.portName(R.split(r)[1])))} to ${esc(ends(other(S.cables[R.cableAt(S,r)],r)))}</span></button>`).join('');
+    if(R.PORTS[d.kind].length)h+=`<h3>All ports</h3><div class="grid">${R.PORTS[d.kind].map(p=>portBtn(id+':'+p.id,L)).join('')}</div>`}
+  else{const list=Object.entries(S.devs).filter(([,d])=>d.u).sort((a,b)=>b[1].u-a[1].u);
+    h=`<h2>In the rack</h2><div class="row">${list.map(([id])=>`<button type="button" class="sm" data-dev="${esc(id)}">${esc(id)}</button>`).join('')||'<p>Nothing yet.</p>'}</div>
+    <h3>Computers in the rooms</h3><div class="row">${Object.values(S.rooms).map(r=>`<button type="button" class="sm" data-pc="${esc(r.name)}">${esc(r.name)}</button>`).join('')}</div>
+    <h3>Port lights</h3><ul class="key">${[['up','Green: the link works'],['down','Red: a cable is in, but no link'],['storm','Amber: flashing is a loop, steady is a spare'],['free','Dim red: no cable']].map(([k,t])=>`<li>${led(k)}${t}</li>`).join('')}</ul>
+    <h3>Cable colours</h3><ul class="key">${[['room','To the rooms'],['server','To a server'],['net','On the router, firewall or provider'],['link','Between switches'],['fibre','Fibre'],['console','Console cable of your laptop']].map(([k,t])=>`<li><i style="background:${R.COLOR[k]}"></i>${t}</li>`).join('')}</ul>`}
+  const f=el.querySelector('form.ip'),old=f?.dataset.dirty&&['ip','mask','gw'].map(n=>[n,f.elements[n]?.value]); // unsaved text stays
+  el.innerHTML=h;const g=el.querySelector('form.ip');if(old&&g?.dataset.who===f.dataset.who&&g.elements.ip){for(const [n,v] of old)g.elements[n].value=v;g.dataset.dirty=1}
+  const o=!!(sel||hold||shown),now=JSON.stringify([sel,hold,shown]);el.classList.toggle('open',o);$('#play').classList.toggle('sheet',o);
+  if(o&&now!==was){if(small())el.scrollTop=0;else{const q=$('.right'),y=el.offsetTop-q.offsetTop;if(y-q.scrollTop>q.clientHeight*.62)q.scrollTop=y-q.clientHeight*.2}}was=now}
+const portBtn=(r,L)=>`<button type="button" data-port="${esc(r)}" class="${arm===r||sel?.port===r?'me':''}" aria-label="${esc(R.cap(R.refName(r)))}">${esc(R.split(r)[1].replace(/^Fa0\//,''))}<i style="background:${R.LAMP[R.lamp(S,L,r)]}"></i></button>`;
+function portSide(r,L){
+  const [id,p]=R.split(r),d=S.devs[id],i=R.cableAt(S,r),k=R.lamp(S,L,r),c=S.cables[i],pc=d.kind==='panel'&&R.roomName(S,p);
+  let h=`<button type="button" class="sm" data-dev="${esc(id)}">All of ${esc(R.the(id))}</button><h2 style="margin-top:14px">${esc(R.cap(R.refName(r)))}</h2>`;
+  if(d.kind==='panel')h+=`<p>The wire from ${pc?`the wall socket of ${esc(pc)}`:`room ${p}. Nobody is connected there`}.</p>`;
+  if(c){h+=`<p>${led(k)} ${esc(LIGHT[k]||L.st[i].why)}</p><p>${R.cap(c.t)} cable to ${esc(ends(other(c,r)))}.</p><div class="row"><button type="button" class="sm" data-act="test">Test the cable</button><button type="button" class="sm" data-act="unplug">Unplug</button></div>${tested?`<p><strong style="color:var(--ink)">${esc(tested)}</strong></p>`:''}`}
+  else if(arm===r)h+=`<p>Now click the port for the other end.</p><button type="button" class="sm" data-act="cancel">Put the cable away</button><h3>Other device</h3><div class="row">${Object.entries(S.devs).filter(([n,x])=>x.u&&n!==id&&R.PORTS[x.kind].length).map(([n])=>`<button type="button" class="sm" data-dev="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+  else h+=`<p>${led(k)} ${LIGHT[k]||''}</p><button type="button" class="sm" data-port="${esc(r)}">Plug in a cable</button>`;
+  if(Os.isCisco(d))h+=`<h3>Settings of this port</h3><p>They are in the terminal. There the port is called <code>interface ${esc(p.toLowerCase())}</code>.</p><div class="row">${termBtn(id)}</div>`;
+  return h+(pc?`<h3>${esc(pc)}</h3><div class="row">${termBtn(pc)}</div>${ipForm(pc)}`:'')}
+
+// ---- the terminal
+const cisco=()=>Object.keys(S.devs).filter(id=>Os.isCisco(S.devs[id])),pcs=()=>[...Object.values(S.rooms).map(r=>r.name),...Object.keys(S.devs).filter(id=>S.devs[id].kind==='server')];
+const root=()=>sess[T]?.r,bottom=()=>{scr.scrollTop=scr.scrollHeight;scr.scrollLeft=0},focusLine=()=>{if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true})};
+const line=x=>{const e=document.createElement('div');e.className=x.note?'nt':x.me!=null?'me':'';e.textContent=x.note??x.me??x;return e};
+function put(id,list){const s=sess[id],el=$('#lines');s.log.push(...list);if(s.log.length>1500)s.log.splice(0,s.log.length-1500);if(id===T&&list.length){el.append(...list.map(line));while(el.childElementCount>1500)el.firstChild.remove();bottom()}}
+function devices(){const o=id=>`<option value="${esc(id)}"${id===T?' selected':''}>${esc(id)}${S.devs[id]&&!S.devs[id].on?' (no power)':''}</option>`,h=`<optgroup label="Console cable">${cisco().map(o).join('')}</optgroup><optgroup label="Command prompt">${pcs().map(o).join('')}</optgroup>`,e=$('#td');if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}e.value=T}
+// The line where the player types.
+function ask(){
+  const r=root();if(!r)return;const q=Cli.deep(r),p=Cli.prompt(r),h=Cli.hidden(r);$('#pr').textContent=p;inp.classList.toggle('hide',h);$('#hid').hidden=!h;inp.readOnly=busy||q.mode==='off';
+  inp.placeholder=busy?'':q.mode==='off'?'No power':q.ask?/yes\/no/.test(p)?'yes or no':/\]\??\s*$/.test(p)?'Press Enter to accept':'':q.mode==='wait'?'Press Enter':'';bottom()}
+const guess=()=>{const [d,p]=sel?.port?R.split(sel.port):[sel?.dev],k=S.devs[d]?.kind,pc=sel?.pc||(k==='panel'&&p&&R.roomName(S,p));return pc||(d&&(Os.isCisco(S.devs[d])||k==='server')?d:last||J.answer.map(o=>o[0]==='type'&&o[1]).find(i=>i&&(isPc(i)||S.devs[i].on))||cisco().find(i=>S.devs[i].on)||cisco()[0]||pcs()[0])};
+function openTerm(id){
+  if(busy||cur<0)return;T=last=id;hi=null;inp.value='';if(!sess[id]){const r=Cli.open(S,id);sess[id]={r,log:[...r.out]}}
+  $('#term').hidden=false;$('#play').classList.add('term');sheet(false);$('#lines').replaceChildren(...sess[id].log.map(line));if(small()){sel=hold=arm=null;shown=false}
+  refresh();ask();if(ready){if(small())$('#stage').scrollIntoView({block:'start'});View.focus(S.devs[id]?.u?id:null)}focusLine()}
+function shut(stay){if(!T)return;T=null;$('#term').hidden=true;$('#play').classList.remove('term');refresh();if(ready&&!stay)View.focus(null)}
+// Something changed in the rack or in the settings: the other terminals may have news about it.
+function changed(but){for(const id in sess)if(id!==but)put(id,Cli.poke(sess[id].r));hi=null;refresh();ask()}
+function enter(...list){
+  const r=root();if(!r||busy)return;let fx=null;
+  for(const l of list){put(T,[{me:Cli.prompt(r)+(Cli.hidden(r)?'':l)}]);const out=Cli.run(r,l);fx=r.fx||fx;if(r.clear){r.clear=false;sess[T].log=[];$('#lines').textContent=''}else put(T,out)}
+  changed(T);if(fx&&ready)View.travel(fx.hops,!!fx.ok)}
+function help(){const r=root();if(!r||busy)return false;const q=Cli.deep(r);if(q.pc||q.ask||q.mode==='wait'||q.mode==='off')return false;const v=inp.value.slice(0,inp.selectionStart);put(T,[{me:Cli.prompt(r)+v+'?'},...Cli.help(r,v)]);return true}
+function past(d){const r=root();if(!r||Cli.asks(r))return;const h=Cli.hist(r);if(!h.length||(hi===null&&d>0))return;if(hi===null){draft=inp.value;hi=h.length}hi=Math.max(0,hi+d);if(hi>=h.length){hi=null;inp.value=draft}else inp.value=h[hi];inp.setSelectionRange(inp.value.length,inp.value.length)}
+function halt(k){const r=root();if(!r||busy)return;const v=inp.value;inp.value='';if(k==='^Z'&&v.trim()&&/\(config/.test(Cli.prompt(r)))enter(v);put(T,[{me:Cli.prompt(r)+(k==='^C'&&!Cli.hidden(r)?v:'')+k},...Cli.stop(r,k==='^Z')]);changed(T)}
+function sheet(show){
+  const el=$('#sheet'),r=root();el.hidden=!show;$('#cl').setAttribute('aria-expanded',!!show);if(!show||!r)return;
+  const q=Cli.deep(r),k=q.pc?'p':Os.CISCO[S.devs[q.id].kind],m=q.pc?'pc':q.mode;
+  el.innerHTML=R.SHEET.map(([id,t,l])=>{const c=l.filter(x=>x[1].includes(k));return c.length?`<section${id===m?' class="here"':''}><h3>${esc(t)}${id===m?'<em>You are here</em>':''}</h3><div>${c.map(([x,,w])=>`<button type="button" data-cmd="${esc(x)}"><code>${esc(x)}</code><span>${esc(w)}</span></button>`).join('')}</div></section>`:''}).join('');el.scrollTop=el.querySelector('.here')?.offsetTop||0}
+$('#cmd').addEventListener('submit',e=>{e.preventDefault();const v=inp.value;inp.value='';enter(v)});
+inp.addEventListener('beforeinput',e=>{if(e.data==='?'&&help())e.preventDefault()});
+inp.addEventListener('keydown',e=>{
+  const k=e.key,c=e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&k.toLowerCase();if(!root())return;
+  if(k==='Tab'&&!e.shiftKey&&inp.value){e.preventDefault();inp.value=Cli.complete(root(),inp.value)}
+  else if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();past(k==='ArrowUp'?-1:1)}
+  else if(c==='z'){e.preventDefault();halt('^Z')}
+  else if(c==='c'&&inp.selectionStart===inp.selectionEnd){e.preventDefault();halt('^C')}});
+inp.addEventListener('paste',e=>{ // many lines at once are typed one after the other
+  const t=e.clipboardData?.getData('text')||'',r=root();if(!r||busy||!/[\r\n]/.test(t))return;e.preventDefault();
+  const l=(inp.value.slice(0,inp.selectionStart)+t+inp.value.slice(inp.selectionEnd)).replace(/\r\n?/g,'\n').split('\n'),rest=l.pop();if(Cli.deep(r).mode==='wait'&&!Cli.asks(r))l.unshift('');inp.value='';enter(...l);inp.value=rest});
+scr.addEventListener('click',()=>{if(getSelection().isCollapsed)inp.focus({preventScroll:true})});
+$('.tb').addEventListener('mousedown',e=>{if(e.target.closest('[data-key]'))e.preventDefault()}); // the keyboard of a phone stays open
+$('#td').addEventListener('change',e=>openTerm(e.target.value));
+const KEYS={'?'(){if(Cli.deep(root()).pc&&!Cli.asks(root()))enter('?');else help()},Tab(){inp.value=Cli.complete(root(),inp.value)},up(){past(-1)},z(){halt('^Z')}};
+if(window.visualViewport){const v=visualViewport,f=()=>document.documentElement.style.setProperty('--kb',(v.scale>1.01?0:Math.max(0,Math.round(innerHeight-v.height-v.offsetTop)))+'px');v.addEventListener('resize',f);v.addEventListener('scroll',f)}
+
+// ---- what the player does
+function act(op,ok=''){const e=R.apply(S,op);if(e){say(e,'n');return false}goals();say(ok);for(const id in sess)put(id,Cli.poke(sess[id].r));ask();return true}
+const light=()=>{const L=R.look(S),x=L.st.at(-1);return x.s==='up'?'Green light. The link works.':x.s==='blocked'?'Plugged in. Spanning tree keeps this one as a spare, because another cable already joins these switches.':'Plugged in, but no link yet. '+x.why};
+const front=()=>{if(T&&small())shut(true)}; // on a small screen, the details need the place of the terminal
+function port(r){
+  if(busy)return;front();hold=null;tested='';shown=false;
+  if(arm&&arm!==r){if(act(['plug',arm,r,kind])){say(light());arm=null;sel={port:r}}refresh();return}
+  if(R.cableAt(S,r)>=0){arm=null;sel={port:r};say('');refresh();return}
+  const f=R.portOf(S,r).fibre;
+  if(arm===r){arm=null;sel=null;say('')}else if(f!==(kind==='fibre')){arm=null;sel={port:r};say(f?'That is a fibre port. Pick the fibre cable first.':'That is a copper port. Pick the copper cable first.','n')}
+  else{arm=r;sel={port:r};say(`One end is in ${R.refName(r)}. Click the port for the other end.`)}
+  refresh()}
+function power(id){if(busy)return;const d=S.devs[id];act(['power',id,!d.on],`${R.cap(R.the(id))} is ${d.on?'off':'on'}.`);refresh()}
+function slot(u){if(busy)return;front();if(!hold){arm=null;sel=null;say(Object.values(S.devs).some(d=>!d.u)?'Pick a device from the shelf first.':'This unit is free.');refresh();return}
+  const id=hold,at=R.spot(S,id,u);if(act(['mount',id,at||u])){hold=null;sel={dev:id};say(R.KIND[S.devs[id].kind].power?`Mounted in unit ${at}. Now press its power button.`:`Mounted in unit ${at}.`)}refresh()}
+function device(id){if(busy)return;if(hold){say('That unit is taken.','n');return}front();shown=false;tested='';if(!arm)say('');sel={dev:id};refresh()}
+const DO={live,term(){T?shut():openTerm(guess())},shut(){shut();$('#tt').focus()},grow(){const b=$('#term').classList.toggle('big');$('#gr').textContent=b?'Smaller':'Larger';bottom()},sheet(){sheet($('#sheet').hidden)},
+  hint(){if(busy)return;front();if(hint){hint=2;shown=true;hold=arm=sel=null;say('');refresh()}else{hint=1;say(J.hint);refresh()}buttons()},
+  reset(){open(cur,true)},close(){shown=false;refresh()},cancel(){on.empty()},near(){View.focus(sel.dev)},
+  power(){power(sel.dev)},unmount(){const id=sel.dev,n=S.cables.filter(c=>[c.a,c.b].some(r=>R.split(r)[0]===id)).length;if(act(['unmount',id],`${R.cap(R.the(id))} is back on the shelf${n?', and its cables are unplugged':''}.`)){sel=null;if(arm&&R.split(arm)[0]===id)arm=null}refresh()},
+  unplug(){const bad=S.cables[R.cableAt(S,sel.port)]?.bad;if(act(['unplug',sel.port],bad?'Unplugged and thrown away. The next cable is a new one.':'Unplugged.'))sel=null;tested='';refresh()},
+  test(){tested=S.cables[R.cableAt(S,sel.port)].bad?'Broken. One of the wires inside is cut. Unplug it and use a new cable.':'Good. All wires inside work.';refresh()}};
+async function live(){
+  if(busy)return;front();busy=true;tries++;const me=++run;hold=arm=sel=null;shown=false;buttons();goals();say('Checking...');refresh();ask();if(ready)View.focus(null);
+  const res=[];let why='';
+  for(const g of J.goals){
+    const r=R.check(S,g,J.goals);
+    for(const x of ready&&r.states||[]){View.draw(x,{busy:true});await sleep(650);if(me!==run)return}
+    if(r.hops&&ready)await View.travel(r.hops,!!r.ok&&!r.stopped);if(me!==run)return;
+    if(r.states&&ready)View.draw(S,{busy:true});
+    res.push(r.ok);goals(res);if(!r.ok)why=why||r.why}
+  busy=false;buttons();refresh();ask();
+  if(why){if(T&&ready)View.focus(S.devs[T]?.u?T:null);return say(why,'n')}
+  const s=store.get('s2',{}),n=Math.max(1,3-(tries>1)-hint);s[cur]=Math.max(s[cur]||0,n);store.set('s2',s);store.set('n2',null);say('The rack is live.','y');
+  const next=cur+1<R.JOBS.length;$('#win').innerHTML=`<div><h2 id="wt">The rack is live</h2><div class="st" role="img" aria-label="${n} of 3 stars">${star(n)}</div><p>${esc(J.learn)}</p><div class="row">${next?'<button type="button" class="btn" data-act="next">Next job</button>':'<button type="button" class="btn" data-act="list">All jobs</button>'}<button type="button" class="btn alt" data-act="${n<3?'again':'look'}">${n<3?'Play again':'Look at the rack'}</button></div></div>`;
+  $('#win').hidden=false;$('#win .btn').focus()}
+Object.assign(DO,{next(){location.hash=cur+2},list(){location.hash=''},again(){open(cur,true)},look(){$('#win').hidden=true}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='toJobs')location.hash='';else if(d.l)location.hash=+d.l+1;else if(d.act)DO[d.act]();else if(busy)return;
+  else if(d.key){KEYS[d.key]();focusLine()}else if(d.cmd){sheet(false);inp.value=d.cmd;inp.focus({preventScroll:true})}
+  else if(d.term)openTerm(d.term);else if(d.pc){hold=arm=null;shown=false;sel={pc:d.pc};say('');refresh()}
+  else if(d.take){front();hold=hold===d.take?null:d.take;arm=sel=null;shown=false;say(hold?'Click a free unit in the rack.':'');refresh()}
+  else if(d.kind){kind=d.kind;arm=null;say('');refresh()}else if(d.port)port(d.port);else if(d.dev)device(d.dev);else if(d.unit)slot(+d.unit)});
+document.addEventListener('input',e=>{const f=e.target.form;if(f?.classList.contains('ip')&&e.target.type!=='checkbox')f.dataset.dirty=1});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(busy){refresh();return}if(d.set==='rule'){act(['rule',d.r,d.rule,t.value],'The rule is changed.');refresh();return}
+  if(t.name==='dhcp'&&t.form?.classList.contains('ip')){const w=t.form.dataset.who;delete t.form.dataset.dirty;if(t.checked){fixed=null;act(['pc',w,{dhcp:true}],`${R.cap(R.the(w))} now asks for an address by DHCP.`)}else fixed=w;refresh();if(fixed)$('form.ip [name=ip]')?.focus()}});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.classList.contains('ip'))return;e.preventDefault();if(busy||!f.elements.ip)return;const v=n=>f.elements[n].value.trim(),w=f.dataset.who;
+  if(act(['pc',w,{ip:v('ip'),len:Net.len(v('mask')),gw:v('gw')}],`Saved. ${R.cap(R.the(w))} has the address ${v('ip')}.`)){fixed=null;delete f.dataset.dirty}refresh()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#win').hidden)$('#win').hidden=true;else if(!$('#sheet').hidden&&T){sheet(false);focusLine()}else if(T&&$('#term').contains(document.activeElement))DO.shut();else if(cur>=0)on.empty()});
+const route=()=>{const n=+location.hash.slice(1);n>=1&&n<=R.JOBS.length?open(n-1):jobs()};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

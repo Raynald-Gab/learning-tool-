@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network game</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06231f;--field:#0b3d35;--panel:#0d2f2a;--line:#2a5d53;--ink:#eaf6f3;--soft:#a5c9c1;--hot:#f7823f;--ok:#6fdc9b;--bad:#ff8d7a;--mono:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}h1,h2,h3{margin:0;line-height:1.15}a{color:var(--ink)}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:4px}
+header{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding:8px max(16px,2vw);min-height:60px;border-bottom:1px solid var(--line)}
+header strong{font-weight:800;font-size:19px;margin-right:auto}header a,header button{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:none}header a:hover,header button:hover{text-decoration:underline}
+.btn{min-height:48px;padding:0 22px;border-radius:9px;border:0;background:var(--hot);color:#1d0b02;font-weight:700;cursor:pointer}.btn:hover{background:#ff9a62}.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:none;border:2px solid var(--soft);color:var(--ink)}.btn.alt:hover{background:var(--panel)}
+/* level list */
+#pick{max-width:1100px;width:100%;margin:auto;padding:clamp(28px,5vw,64px) 16px}#pick h1{font-size:clamp(34px,5vw,54px);font-weight:800}#pick>p{font-size:18px;color:var(--soft);max-width:60ch;margin:12px 0 26px}
+#lv{list-style:none;padding:0;margin:0 0 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+#lv button{width:100%;min-height:76px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:0 8px}
+#lv button:hover{border-color:var(--hot)}#lv i{font:600 18px var(--mono);color:var(--soft)}#lv b{font-weight:600;line-height:1.25}#lv .no{color:var(--line)!important}#lv span{grid-column:2;color:var(--hot);font-size:16px;letter-spacing:2px;min-height:22px}
+/* play */
+#play{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr auto}
+.top{grid-column:1;padding:18px max(16px,2vw) 6px}.top h1{font-size:28px;font-weight:800}.top p{margin:6px 0 0;max-width:72ch;color:var(--soft)}
+#stage{grid-column:1;position:relative;padding:6px;display:flex}#stage svg{width:100%;height:auto;max-height:62vh;margin:auto;touch-action:manipulation}
+.ic{fill:#eaf6f3;stroke:none}.gl{fill:none;stroke:#0b3d35;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.wv{display:none}.st{fill:none;stroke:#eaf6f3;stroke-width:4;stroke-linecap:round}.dev.lock .st{stroke:#9cbcb5}.dev.sel .st{stroke:var(--hot)}
+.nm{font:700 16px Figtree,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:6px}.pt{font:600 12px var(--mono);fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:5px}.ad{font:600 12px var(--mono);fill:var(--soft)}
+.ln{stroke:#7fb5aa;stroke-width:3;fill:none}.ln.dn{stroke:var(--bad);stroke-dasharray:6 6}.lk{fill:var(--soft)}
+.dev{cursor:pointer;outline:none}.dev:hover .ic,.dev:focus-visible .ic{fill:#ffd2b8}.dev.sel .ic{fill:var(--hot)}.dev:focus-visible .hit{stroke:var(--hot);stroke-width:3}.hit{fill:transparent}.dev.lock .ic{fill:#9cbcb5}
+.wire{stroke:transparent;stroke-width:18;fill:none;cursor:pointer}
+#pkt{fill:var(--hot)}#boom{fill:none;stroke:var(--bad);stroke-width:5;stroke-linecap:round}
+.act{grid-column:1;padding:8px max(16px,2vw) 20px;border-top:1px solid var(--line)}
+.goals{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:4px}.goals li{display:flex;gap:10px;align-items:baseline}.goals b{font:600 14px var(--mono);width:44px;flex:none;color:var(--soft)}.goals .y b{color:var(--ok)}.goals .n b{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#msg{min-height:52px;margin:12px 0 0;max-width:80ch}#msg.y{color:var(--ok);font-weight:600}#msg.n{color:#ffc3b8}
+#side{grid-column:2;grid-row:1/4;background:var(--panel);border-left:1px solid var(--line);padding:20px;overflow:auto;max-height:calc(100vh - 61px);position:sticky;top:0}
+#side h2{font-size:22px;margin-bottom:4px}#side h3{font-size:16px;margin:22px 0 8px}#side p{margin:6px 0;color:var(--soft);font-size:16px}
+.f{display:grid;gap:4px;margin:10px 0;font-size:15px;font-weight:600}.f input,.f select,.mini input,.mini select{height:44px;width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:0 10px;font:15px var(--mono)}.f input.bad,.mini input.bad{border-color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.card>strong{font-family:var(--mono);font-size:15px}
+.tg{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}.tg input{width:20px;height:20px;accent-color:var(--hot)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mini label{font-size:14px;font-weight:600}
+.sm{min-height:40px;border:1px solid var(--line);background:none;border-radius:7px;padding:0 12px;cursor:pointer;font-weight:600;font-size:15px}.sm:hover{border-color:var(--hot)}
+#win{position:fixed;inset:0;background:#031411d9;display:grid;place-items:center;padding:16px;z-index:5}#win>div{background:var(--field);border-radius:16px;padding:32px;max-width:460px;width:100%;text-align:center}#win h2{font-size:32px}#win .st{font-size:46px;color:var(--hot);letter-spacing:6px;margin:8px 0}#win .row{justify-content:center;margin-top:20px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools .on{background:var(--hot);color:#1d0b02;border-color:var(--hot)}
+@media(max-width:900px){#play{display:flex;flex-direction:column}#side{border:0;border-top:1px solid var(--line);position:static;max-height:none}#stage{overflow-x:auto}#stage svg{min-width:560px}}
+</style>
+</head>
+<body>
+<header><strong>Network game</strong><button type="button" id="toLevels">Levels</button><button type="button" id="toFree">Free build</button><a href="rack-2d.html">Rack game</a><a href="index.html">Course</a></header>
+<section id="pick"><h1>Get the message through</h1><p>Something is wrong in every network. Open a device, change its settings, and send the packet. If it dies on the way, you see where and why.</p><ol id="lv"></ol><button type="button" class="btn alt" id="free">Build your own network</button></section>
+<section id="play" hidden><div class="top"><h1 id="ti"></h1><p id="br"></p><div class="tools" id="tools"></div></div><div id="stage"></div>
+<div class="act"><ul class="goals" id="goals"></ul><div class="row" id="btns"></div><p id="msg" role="status"></p></div><aside id="side" aria-label="Device settings"></aside></section>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden></div>
+<script>
+// A small network simulator. Used by the game, and by verify.mjs to test every lab solution.
+// Device: {id, type:'host'|'router'|'switch'|'l3', ports:{name:{up}}, ifs:[...], routes:[...], acls:{}, nat:{}}
+//   L3 interface: {name, port, tag, svi, ip, len, up, aclIn, aclOut, nat, vip, prio, tun:{src,dst}}
+//   Switch port settings live on the port: {up, mode:'access'|'trunk'|'routed', vlan, native, allowed:null|[..]}
+const Net = {
+  ip(s) { const p = String(s).trim().split('.'); if (p.length !== 4 || p.some(x => !/^\d{1,3}$/.test(x) || +x > 255)) return null; return p.reduce((a, x) => a * 256 + +x, 0); },
+  str(n) { return [24, 16, 8, 0].map(b => Math.floor(n / 2 ** b) % 256).join('.'); },
+  mask(len) { return 2 ** 32 - 2 ** (32 - len); },
+  len(s) { // "/24", "24" or "255.255.255.0"
+    s = String(s).trim().replace(/^\//, ''); if (/^\d{1,2}$/.test(s)) return +s <= 32 ? +s : null;
+    const m = Net.ip(s); if (m === null) return null; for (let l = 0; l <= 32; l++) if (Net.mask(l) === m) return l; return null;
+  },
+  net(ip, len) { const b = 2 ** (32 - len); return Math.floor(ip / b) * b; },
+  same(a, b, len) { return Net.net(a, len) === Net.net(b, len); },
+  wild(ip, base, w) { for (let b = 0; b < 32; b++) { const p = 2 ** b; if (Math.floor(w / p) % 2 === 0 && Math.floor(ip / p) % 2 !== Math.floor(base / p) % 2) return false; } return true; },
+
+  peer(n, dev, port) { for (const [a, pa, b, pb] of n.links) { if (a === dev && pa === port) return [b, pb]; if (b === dev && pb === port) return [a, pa]; } return null; },
+  portUp(n, dev, port) { const p = n.dev[dev].ports[port], q = Net.peer(n, dev, port); return !!(p && p.up !== false && q && n.dev[q[0]].ports[q[1]]?.up !== false); },
+  ifUp(n, dev, i) {
+    if (i.up === false || i.ip == null) return false;
+    if (i.tun || i.loop) return true;
+    if (i.svi != null) return Object.keys(n.dev[dev].ports).some(p => Net.portUp(n, dev, p));
+    return Net.portUp(n, dev, i.port);
+  },
+  carries(p, v) { return p.mode === 'trunk' ? !p.allowed || p.allowed.includes(v) : (p.vlan || 1) === v; },
+  knows(d, v) { return !d.vlans || v === 1 || d.vlans.includes(v); },
+
+  // Which L3 interfaces can this one reach directly? Follows the frame through switches and VLANs.
+  link(n, dev, i) {
+    const found = [], drops = [], at = [], seen = new Set(), q = []; // at: which switch heard it, in which VLAN, on which port
+    const wire = (d, port, tag, path) => { // frame leaves device d on this port
+      if (!Net.portUp(n, d, port)) { const pr = Net.peer(n, d, port); if (pr) drops.push({ dev: d, why: `the link between ${d} and ${pr[0]} is down` }); return; }
+      q.push([...Net.peer(n, d, port), tag, path]);
+    };
+    const inside = (d, v, from, path) => { // frame is inside a switch in VLAN v
+      const D = n.dev[d], k = d + '|' + v; if (seen.has(k)) return; seen.add(k); at.push([d, v, from]);
+      if (!Net.knows(D, v)) { drops.push({ dev: d, why: `${d} does not know VLAN ${v}` }); return; }
+      for (const x of D.ifs || []) if (x.svi === v && Net.ifUp(n, d, x) && x !== i) found.push({ dev: d, i: x, path });
+      for (const [name, p] of Object.entries(D.ports)) {
+        if (name === from || p.mode === 'routed' || p.blk?.has(v) || !Net.peer(n, d, name)) continue;
+        const to = Net.peer(n, d, name)[0];
+        if (Net.carries(p, v)) wire(d, name, p.mode === 'trunk' && (p.native || 1) !== v ? v : null, path);
+        else if (p.mode === 'trunk' || /switch|l3/.test(n.dev[to].type)) drops.push({ dev: d, why: `${d} does not send VLAN ${v} out of ${name}` });
+      }
+    };
+    if (i.svi != null) inside(dev, i.svi, null, [dev]); else wire(dev, i.port, i.tag ?? null, [dev]);
+    while (q.length) {
+      const [d, port, tag, path0] = q.shift(), D = n.dev[d], path = [...path0, d], p = D.ports[port]; path.via = path0.via;
+      if (D.type === 'fw') { const k = d + '|' + port; if (seen.has(k)) continue; seen.add(k); for (const x of Object.keys(D.ports)) if (x !== port && Net.peer(n, d, x)) { const y = [...path]; y.via = [...(path0.via || []), [d, port, x]]; wire(d, x, tag, y); } continue; }
+      if (p.blk?.has(p.mode === 'trunk' ? tag ?? (p.native || 1) : p.vlan || 1)) continue;
+      if ((D.type === 'switch' || D.type === 'l3') && p.mode !== 'routed') {
+        if (p.mode === 'trunk') {
+          const v = tag ?? (p.native || 1);
+          if (Net.carries(p, v)) inside(d, v, port, path); else drops.push({ dev: d, why: `${d} does not accept VLAN ${v} on ${port}` });
+        } else if (tag != null) drops.push({ dev: d, why: `${d} got a frame tagged VLAN ${tag} on ${port}, which is an access port` });
+        else inside(d, p.vlan || 1, port, path);
+      } else {
+        const k = d + '|' + port + '|' + tag; if (seen.has(k)) continue; seen.add(k);
+        const hits = (D.ifs || []).filter(x => x.port === port && (x.tag ?? null) === tag && Net.ifUp(n, d, x));
+        hits.forEach(x => found.push({ dev: d, i: x, path }));
+        if (!hits.length && tag != null) drops.push({ dev: d, why: `${d} has nothing for VLAN ${tag} on ${port}` });
+        else if (!hits.length && D.type === 'router') drops.push({ dev: d, why: `${d} has no working address on ${port} for untagged frames` });
+      }
+    }
+    return { found, drops, at };
+  },
+
+  // A firewall between two cables. rules: {'WAN>LAN': 'allow' | 'web' | 'block'}. Answers may always pass.
+  wall(D, a, b, k) { const r = D.rules?.[`${a}>${b}`] || 'block'; return k.reply || r === 'allow' || r === 'web' && k.proto === 'tcp' && (k.dport === 80 || k.dport === 443) ? '' : `The firewall stops this kind of message from ${a} to ${b}.`; },
+  acl(rules, k) {
+    for (const r of rules || []) {
+      const m = (s, ip) => !s || s === 'any' || Net.wild(ip, s[0], s[1]);
+      if (r.proto && r.proto !== 'ip' && r.proto !== k.proto) continue;
+      if (!m(r.src, k.src) || !m(r.dst, k.dst)) continue;
+      if (r.port != null && r.port !== k.dport) continue;
+      if (r.est && !k.reply) continue;
+      return r.act === 'permit';
+    }
+    return !rules; // an empty or missing list does nothing here; a real list ends with deny
+  },
+  routes(n, dev) {
+    const D = n.dev[dev], out = [];
+    for (const i of D.ifs || []) if (Net.ifUp(n, dev, i)) out.push({ net: Net.net(i.ip, i.len), len: i.len, i, ad: 0, metric: 0 });
+    if (D.type === 'host') { if (D.gw != null) out.push({ net: 0, len: 0, via: D.gw, ad: 1, metric: 0 }); }
+    else if (D.type !== 'switch' && D.routing !== false) for (const r of [...(D.routes || []), ...(D.learned || [])]) {
+      if (out.some(c => c.i && Net.same(c.i.ip, r.via, c.i.len))) out.push({ ad: 1, metric: 0, ...r });
+    } else if (D.gw != null) out.push({ net: 0, len: 0, via: D.gw, ad: 1, metric: 0 });
+    return out;
+  },
+  best(n, dev, ip) { return Net.routes(n, dev).filter(r => Net.net(ip, r.len) === r.net).sort((a, b) => b.len - a.len || a.ad - b.ad || a.metric - b.metric)[0]; },
+  owns(n, dev, ip) { return (n.dev[dev].ifs || []).find(i => (i.ip === ip || i.vip === ip) && Net.ifUp(n, dev, i)); },
+
+  // One way. Returns {ok, path:[device ids], at, why, k}
+  send(n, dev, k, st, depth = 0) {
+    const path = [dev], l3 = []; let came = null; k = { ...k };
+    const S0 = n.dev[dev]; if (S0.type === 'host' && !S0.ifs.some(i => Net.ifUp(n, dev, i))) return { ok: false, path, at: dev, k, why: S0.ifs.some(i => i.ip != null) ? `The link of ${dev} is down. Check the port on the other end.` : `${dev} has no IP address.` };
+    const dead = why => ({ ok: false, path, l3, at: path[path.length - 1], why, k });
+    for (let ttl = 0; ttl < 32; ttl++) {
+      const D = n.dev[dev];
+      if (came) {
+        if (D.acls && came.aclIn && D.acls[came.aclIn] && !Net.acl(D.acls[came.aclIn], k)) return dead(`An access list on ${dev} refused it on the way in.`);
+        if (came.nat === 'outside' && D.nat) {
+          const s = (D.nat.statics || []).find(x => x[1] === k.dst), t = st.xl.find(x => x.dev === dev && x.pub === k.dst && x.dst === k.src && x.port === k.dport);
+          if (s) k.dst = s[0]; else if (t) { k.dst = t.src; }
+        }
+      }
+      if (Net.owns(n, dev, k.dst)) return { ok: true, path, l3, at: dev, k };
+      if (came && (D.type === 'host' || D.type === 'switch' || D.routing === false)) return dead(`${dev} received it, but it is for ${Net.str(k.dst)}. ${dev} does not pass on packets.`);
+      const r = Net.best(n, dev, k.dst);
+      if (!r) {
+        return dead(D.type === 'host' ? `${Net.str(k.dst)} is in another network, and ${dev} has no default gateway.` : `${dev} has no route to ${Net.str(k.dst)}.`);
+      }
+      const next = r.i ? k.dst : r.via;
+      const out = r.i || D.ifs.find(i => Net.ifUp(n, dev, i) && Net.same(i.ip, next, i.len));
+      if (!out) return dead(`${dev} has the default gateway ${Net.str(next)}, which is not in its own network.`);
+      if (!k.src) k.src = out.ip;
+      if (came && came.nat === 'inside' && out.nat === 'outside' && D.nat) {
+        const s = (D.nat.statics || []).find(x => x[0] === k.src);
+        if (s) k.src = s[1];
+        else if (D.nat.list && Net.acl(D.acls?.[D.nat.list], k) && D.acls?.[D.nat.list]) {
+          const pub = D.ifs.find(i => i.name === D.nat.via).ip; st.xl.push({ dev, src: k.src, pub, dst: k.dst, port: k.sport }); k.src = pub;
+        }
+      }
+      if (came && out.aclOut && D.acls?.[out.aclOut] && !Net.acl(D.acls[out.aclOut], k)) return dead(`An access list on ${dev} refused it on the way out.`);
+      if (out.tun) {
+        if (depth > 3) return dead('Tunnel inside a tunnel.');
+        const src = D.ifs.find(i => i.name === out.tun.src)?.ip;
+        const o = Net.send(n, dev, { src, dst: out.tun.dst, proto: 'gre' }, st, depth + 1);
+        path.push(...o.path.slice(1)); if (!o.ok) return dead('The tunnel is broken: ' + o.why);
+        const far = n.dev[o.at].ifs.find(i => i.tun && i.tun.dst === src);
+        if (!far) return dead(`${o.at} has no tunnel back.`);
+        dev = o.at; came = far; continue;
+      }
+      const L = Net.link(n, dev, out), hit = L.found.filter(f => f.i.ip === next || f.i.vip === next || f.i.proxy?.includes(next)).sort((a, b) => (b.i.prio || 100) - (a.i.prio || 100))[0];
+      if (!hit) {
+        const near = L.drops[0]; // show where the frame got stuck
+        const reach = near && Net.walk(n, dev, near.dev); if (reach) path.push(...reach.slice(1));
+        return dead(`${dev} asked "who has ${Net.str(next)}?" and nobody answered.` + (near ? ` Reason: ${near.why}.` : ''));
+      }
+      if (L.found.filter(f => f.i.ip === next).length > 1 && hit.i.vip !== next) return dead(`Two devices use the address ${Net.str(next)}.`);
+      for (const [f, a, b] of hit.path.via || []) { const why = Net.wall(n.dev[f], a, b, k); if (why) { path.push(...hit.path.slice(1, hit.path.indexOf(f) + 1)); return dead(why); } }
+      path.push(...hit.path.slice(1)); dev = hit.dev; came = hit.i; l3.push([dev, came.ip]);
+    }
+    return dead('The packet went in circles until its TTL ran out. Two routers send it to each other.');
+  },
+  walk(n, a, b) { const q = [[a]], s = new Set([a]); while (q.length) { const p = q.shift(), x = p[p.length - 1]; if (x === b) return p; for (const [c, , d] of n.links) { const y = c === x ? d : d === x ? c : null; if (y && !s.has(y)) { s.add(y); q.push([...p, y]); } } } return null; },
+
+  // There and back again. dst is a device id or an address.
+  ping(n, src, dst, proto = 'icmp', dport = null) {
+    const st = { xl: [] }, S = n.dev[src];
+    let d = Net.ip(dst);
+    if (d === null) { const i = (n.dev[dst].ifs || []).filter(i => i.ip != null); const near = i.find(x => S.ifs.some(y => y.ip != null && Net.same(x.ip, y.ip, x.len))); d = (near || i[0])?.ip; if (d == null) return { ok: false, go: { path: [src], ok: false, at: src, why: `${dst} has no IP address.` } }; }
+    const sport = dport == null ? 1 : 40000;
+    const go = Net.send(n, src, { dst: d, proto, sport, dport }, st);
+    if (!go.ok) return { ok: false, go };
+    const T = n.dev[go.at];
+    if (proto === 'tcp' && T.allow && T.allow(dport, go.k) === false) return { ok: false, go: { ...go, ok: false, why: `${go.at} does not accept port ${dport}.` } };
+    const back = Net.send(n, go.at, { src: go.k.dst, dst: go.k.src, proto, sport: dport, dport: sport, reply: true }, st);
+    return { ok: back.ok && back.at === src, xl: st.xl, go, back: back.ok && back.at !== src ? { ...back, ok: false, why: `The answer went to ${back.at}, not to ${src}.` } : back };
+  },
+};
+if (typeof globalThis !== 'undefined') globalThis.Net = Net;
+
+// Draws a network diagram as SVG.
+const Draw = {
+  icon(t) {
+    const s = 'class="ic"';
+    if (/^(router|\d+)$/.test(t) && !/^(2960|3560)$/.test(t)) return `<circle ${s} r="25"/><path class="gl" d="M-13-4H11M5-10l7 6-7 6M13 6H-11M-5 0l-7 6 7 6"/>`;
+    if (t === '2960' || t === 'switch') return `<rect ${s} x="-31" y="-17" width="62" height="34" rx="5"/><path class="gl" d="M-20-5H14M8-10l6 5-6 5M20 6H-14M-8 1l-6 5 6 5"/>`;
+    if (t === '3560' || t === 'l3') return `<rect ${s} x="-31" y="-22" width="62" height="44" rx="5"/><circle class="gl" r="13"/><path class="gl" d="M-8 0H8M0-8V8"/>`;
+    if (t === 'server') return `<rect ${s} x="-17" y="-26" width="34" height="52" rx="4"/><path class="gl" d="M-10-15H10M-10-6H10M-10 3H10M-3 15H3"/>`;
+    if (t === 'phone') return `<rect ${s} x="-13" y="-23" width="26" height="46" rx="5"/><path class="gl" d="M-4 16H4"/>`;
+    if (t === 'thing') return `<rect ${s} x="-20" y="-20" width="40" height="40" rx="12"/><path class="gl" d="M-5 9H5M-4 13H4M-6 5a9 9 0 1 1 12 0z"/>`;
+    if (t === 'ap') return `<rect ${s} x="-31" y="-6" width="62" height="24" rx="5"/><path class="gl" d="M-20 6h4M-10 6h4M-16-12a24 24 0 0 1 32 0M-9-6"/><path class="wv" d="M-14-14a22 22 0 0 1 28 0M-7-20"/>`;
+    if (t === 'laptop') return `<rect ${s} x="-22" y="-20" width="44" height="29" rx="4"/><path ${s} d="M-30 13H30l-4 7H-26z"/>`;
+    return `<rect ${s} x="-25" y="-22" width="50" height="33" rx="4"/><path class="st" d="M-12 19H12M0 11v8"/>`;
+  },
+  short: p => p.replace('GigabitEthernet', 'G').replace('FastEthernet', 'Fa').replace('Serial', 'S'),
+  at(a, b, d) { const l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return [a.x + (b.x - a.x) / l * d, a.y + (b.y - a.y) / l * d]; },
+  svg(t, label) {
+    const N = Object.fromEntries(t.nodes.map(n => [n.id, n])), many = {}; let s = '', tx = '';
+    for (const [a, pa, b, pb] of t.links) {
+      const A = N[a], B = N[b], k = [a, b].sort().join(), i = many[k] = (many[k] ?? -1) + 1, n = t.links.filter(l => [l[0], l[2]].sort().join() === k).length;
+      const l = Math.hypot(B.x - A.x, B.y - A.y), o = (i - (n - 1) / 2) * 24, ox = -(B.y - A.y) / l * o, oy = (B.x - A.x) / l * o;
+      const a1 = { x: A.x + ox, y: A.y + oy }, b1 = { x: B.x + ox, y: B.y + oy };
+      s += `<path class="ln" d="M${a1.x} ${a1.y}L${b1.x} ${b1.y}"/>`;
+      const flat = Math.abs(B.y - A.y) < Math.abs(B.x - A.x) * .35;
+      for (const [f, g, p] of [[a1, b1, pa], [b1, a1, pb]]) {
+        const [x, y] = Draw.at(f, g, Math.min(flat ? 56 : g.y > f.y ? 66 : 50, l * (g.y > f.y && !flat ? .5 : .36))), right = g.x > f.x, up = i < (n - 1) / 2 || n === 1;
+        tx += flat ? `<text class="pt" x="${x.toFixed()}" y="${(y + (up ? -7 : 17)).toFixed()}" text-anchor="middle">${p}</text>`
+          : `<text class="pt" x="${(x + (g.x === f.x ? 7 : (right ? 8 : -8))).toFixed()}" y="${(y + 4).toFixed()}" text-anchor="${g.x === f.x || right ? 'start' : 'end'}">${p}</text>`;
+      }
+    }
+    for (const [a, b] of t.wifi || []) s += `<path class="ln air" d="M${N[a].x} ${N[a].y}L${N[b].x} ${N[b].y}"/>`;
+    const ys = t.nodes.map(n => n.y), h = Math.max(...ys) + 62, y0 = Math.min(...ys) - 42;
+    return `<svg viewBox="0 ${y0} 800 ${h - y0}" role="img" aria-label="${label}">${s}${t.nodes.map(n => `<g transform="translate(${n.x} ${n.y})">${Draw.icon(n.type)}<text class="nm" y="42" text-anchor="middle">${n.id}</text></g>`).join('')}${tx}</svg>`;
+  },
+};
+if (typeof globalThis !== 'undefined') globalThis.Draw = Draw;
+
+// Game levels. State per device:
+//   host   {ip:'192.168.1.10/24', gw:''}
+//   router {ports:{G0/0:{ip,on,acl,nat}}, subs:[{port,vlan,ip}], routes:[{net,via}], rules:[{act,svc,src,dst}]}
+//   switch {ports:{Fa0/1:{mode:'access'|'trunk',vlan,allowed}}}
+// fix() is one correct answer. verify-game.mjs checks that every level starts broken and that fix() wins.
+const H = (ip = '', gw = '') => ({ ip, gw });
+const P = (ip = '', o = {}) => ({ ip, on: true, acl: false, nat: '', ...o });
+const R = (ports, o = {}) => ({ ports, subs: [], routes: [], rules: [], ...o });
+const A = (vlan = '1') => ({ mode: 'access', vlan, allowed: '' }), T = (allowed = '') => ({ mode: 'trunk', vlan: '1', allowed });
+const S = ports => ({ ports });
+const N = (id, type, x, y) => ({ id, type, x, y });
+const pair = (a, b) => [N('S1', 'switch', 400, 110), N('PC1', 'pc', 200, 270), N('PC2', 'pc', 600, 270), ...(b || [])];
+
+const LEVELS = [
+  { t: 'Hello, neighbour', lesson: 'ipv4', brief: 'PC2 is new and has no address. Give it one, so that PC1 can reach it.', hint: 'Both PCs must be in the same network. PC1 is in 192.168.1.0/24, so any free address from 192.168.1.1 to 192.168.1.254 works. Type it with /24 at the end.',
+    nodes: pair(), links: [['PC1', 'Fa0', 'S1', 'Fa0/1'], ['PC2', 'Fa0', 'S1', 'Fa0/2']], lock: ['PC1', 'S1'], feat: [],
+    set: { PC1: H('192.168.1.10/24'), PC2: H(), S1: S({ 'Fa0/1': A(), 'Fa0/2': A() }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.PC2.ip = '192.168.1.20/24'; } },
+  { t: 'The wrong street', lesson: 'ipv4', brief: 'Three PCs share a switch, but one of them believes that it lives somewhere else. Find it.', hint: 'Compare the first three numbers of all three addresses. The last numbers must be different, the first three must be the same.',
+    nodes: [N('S1', 'switch', 400, 110), N('PC1', 'pc', 180, 270), N('PC2', 'pc', 400, 270), N('PC3', 'pc', 620, 270)], links: [['PC1', 'Fa0', 'S1', 'Fa0/1'], ['PC2', 'Fa0', 'S1', 'Fa0/2'], ['PC3', 'Fa0', 'S1', 'Fa0/3']], lock: ['S1'], feat: [],
+    set: { PC1: H('10.0.5.11/24'), PC2: H('10.0.5.12/24'), PC3: H('10.5.0.13/24'), S1: S({ 'Fa0/1': A(), 'Fa0/2': A(), 'Fa0/3': A() }) }, goals: [['PC1', 'PC2', 1], ['PC1', 'PC3', 1], ['PC3', 'PC2', 1]], fix: s => { s.PC3.ip = '10.0.5.13/24'; } },
+  { t: 'It arrives, but no answer', lesson: 'ipv4', brief: 'The message reaches PC2, but the answer never leaves. The first three numbers match. What else can be wrong?', hint: 'A /25 cuts the network in half: .0 to .127 and .128 to .255. PC2 thinks that PC1 is in the other half.',
+    nodes: pair(), links: [['PC1', 'Fa0', 'S1', 'Fa0/1'], ['PC2', 'Fa0', 'S1', 'Fa0/2']], lock: ['PC1', 'S1'], feat: [],
+    set: { PC1: H('10.0.0.10/24'), PC2: H('10.0.0.200/25'), S1: S({ 'Fa0/1': A(), 'Fa0/2': A() }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.PC2.ip = '10.0.0.200/24'; } },
+  { t: 'Wake the router', lesson: 'router', brief: 'Two networks, one router. All addresses are correct, but someone forgot a very common command.', hint: 'Router ports are off until you turn them on. Look for the red dot, open R1 and turn the port on. On a real router this is no shutdown.',
+    nodes: [N('R1', 'router', 400, 100), N('PC1', 'pc', 180, 250), N('PC2', 'pc', 620, 250)], links: [['PC1', 'Fa0', 'R1', 'G0/0'], ['PC2', 'Fa0', 'R1', 'G0/1']], lock: ['PC1', 'PC2'], feat: [],
+    set: { PC1: H('192.168.1.10/24', '192.168.1.1'), PC2: H('192.168.2.10/24', '192.168.2.1'), R1: R({ 'G0/0': P('192.168.1.1/24'), 'G0/1': P('192.168.2.1/24', { on: false }) }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.R1.ports['G0/1'].on = true; } },
+  { t: 'The way out', lesson: 'router', brief: 'The router is fine. The PCs do not know how to leave their own network.', hint: 'The default gateway of a PC is the address of the router port on its own side. Both PCs need one, or the answer cannot come back.',
+    nodes: [N('R1', 'router', 400, 100), N('PC1', 'pc', 180, 250), N('PC2', 'pc', 620, 250)], links: [['PC1', 'Fa0', 'R1', 'G0/0'], ['PC2', 'Fa0', 'R1', 'G0/1']], lock: ['R1'], feat: [],
+    set: { PC1: H('172.16.1.10/24'), PC2: H('172.16.2.10/24', '172.16.1.1'), R1: R({ 'G0/0': P('172.16.1.1/24'), 'G0/1': P('172.16.2.1/24') }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.PC1.gw = '172.16.1.1'; s.PC2.gw = '172.16.2.1'; } },
+  { t: 'An empty router', lesson: 'router', brief: 'This router came straight out of the box. Set it up so that it fits the PCs, which are already correct.', hint: 'Each router port must have the address that the PC on that side uses as its gateway. Then turn both ports on.',
+    nodes: [N('R1', 'router', 400, 100), N('PC1', 'pc', 180, 250), N('PC2', 'pc', 620, 250)], links: [['PC1', 'Fa0', 'R1', 'G0/0'], ['PC2', 'Fa0', 'R1', 'G0/1']], lock: ['PC1', 'PC2'], feat: [],
+    set: { PC1: H('10.10.0.50/16', '10.10.0.1'), PC2: H('10.20.0.50/16', '10.20.0.254'), R1: R({ 'G0/0': P('', { on: false }), 'G0/1': P('', { on: false }) }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.R1.ports = { 'G0/0': P('10.10.0.1/16'), 'G0/1': P('10.20.0.254/16') }; } },
+  { t: 'A quarter of a network', lesson: 'subnet', brief: 'The network is cut into /26 pieces. HR has the second piece, but its PC got an address from the first one.', hint: 'With /26 the block size is 64. The second piece runs from 192.168.10.64 to .127. The first and last address are reserved, and the router has .65.',
+    nodes: [N('R1', 'router', 400, 100), N('Sales', 'pc', 180, 250), N('HR', 'pc', 620, 250)], links: [['Sales', 'Fa0', 'R1', 'G0/0'], ['HR', 'Fa0', 'R1', 'G0/1']], lock: ['R1', 'Sales'], feat: [],
+    set: { Sales: H('192.168.10.10/26', '192.168.10.1'), HR: H('192.168.10.20/26', '192.168.10.65'), R1: R({ 'G0/0': P('192.168.10.1/26'), 'G0/1': P('192.168.10.65/26') }) }, goals: [['Sales', 'HR', 1], ['HR', 'Sales', 1]], fix: s => { s.HR.ip = '192.168.10.70/26'; } },
+  { t: 'Two teams, one switch', lesson: 'vlan', brief: 'The red team must not reach the blue team, although all four share one switch. Use VLAN 10 for red and VLAN 20 for blue.', hint: 'Open S1. The ports of Red1 and Red2 get VLAN 10, and the ports of Blue1 and Blue2 get VLAN 20.',
+    nodes: [N('S1', 'switch', 400, 100), N('Red1', 'pc', 130, 260), N('Red2', 'pc', 310, 260), N('Blue1', 'pc', 490, 260), N('Blue2', 'pc', 670, 260)], links: [['Red1', 'Fa0', 'S1', 'Fa0/1'], ['Red2', 'Fa0', 'S1', 'Fa0/2'], ['Blue1', 'Fa0', 'S1', 'Fa0/3'], ['Blue2', 'Fa0', 'S1', 'Fa0/4']], lock: ['Red1', 'Red2', 'Blue1', 'Blue2'], feat: [],
+    set: { Red1: H('10.0.0.1/24'), Red2: H('10.0.0.2/24'), Blue1: H('10.0.0.3/24'), Blue2: H('10.0.0.4/24'), S1: S({ 'Fa0/1': A(), 'Fa0/2': A(), 'Fa0/3': A(), 'Fa0/4': A() }) }, goals: [['Red1', 'Red2', 1], ['Blue1', 'Blue2', 1], ['Red1', 'Blue1', 0]], fix: s => { ['10', '10', '20', '20'].forEach((v, i) => s.S1.ports['Fa0/' + (i + 1)].vlan = v); } },
+  { t: 'One cable, two teams', lesson: 'trunk', brief: 'The teams now sit on two floors. One cable between the switches must carry both VLANs.', hint: 'G0/1 must be a trunk on both switches. An access port only carries one VLAN.',
+    nodes: [N('S1', 'switch', 260, 100), N('S2', 'switch', 540, 100), N('Red1', 'pc', 130, 260), N('Blue1', 'pc', 320, 260), N('Red2', 'pc', 480, 260), N('Blue2', 'pc', 670, 260)], links: [['S1', 'G0/1', 'S2', 'G0/1'], ['Red1', 'Fa0', 'S1', 'Fa0/1'], ['Blue1', 'Fa0', 'S1', 'Fa0/2'], ['Red2', 'Fa0', 'S2', 'Fa0/1'], ['Blue2', 'Fa0', 'S2', 'Fa0/2']], lock: ['Red1', 'Red2', 'Blue1', 'Blue2'], feat: [],
+    set: { Red1: H('10.0.10.1/24'), Red2: H('10.0.10.2/24'), Blue1: H('10.0.20.1/24'), Blue2: H('10.0.20.2/24'), S1: S({ 'G0/1': A(), 'Fa0/1': A('10'), 'Fa0/2': A('20') }), S2: S({ 'G0/1': A(), 'Fa0/1': A('10'), 'Fa0/2': A('20') }) }, goals: [['Red1', 'Red2', 1], ['Blue1', 'Blue2', 1]], fix: s => { s.S1.ports['G0/1'] = T(); s.S2.ports['G0/1'] = T(); } },
+  { t: 'The guest list', lesson: 'trunk', brief: 'Red works on both floors, blue does not. The trunk has a list of allowed VLANs.', hint: 'Compare the allowed list of G0/1 on both switches. A VLAN has to be on the list on both sides. Then check the VLAN number of the port of Blue2.',
+    nodes: [N('S1', 'switch', 260, 100), N('S2', 'switch', 540, 100), N('Red1', 'pc', 130, 260), N('Blue1', 'pc', 320, 260), N('Red2', 'pc', 480, 260), N('Blue2', 'pc', 670, 260)], links: [['S1', 'G0/1', 'S2', 'G0/1'], ['Red1', 'Fa0', 'S1', 'Fa0/1'], ['Blue1', 'Fa0', 'S1', 'Fa0/2'], ['Red2', 'Fa0', 'S2', 'Fa0/1'], ['Blue2', 'Fa0', 'S2', 'Fa0/2']], lock: ['Red1', 'Red2', 'Blue1', 'Blue2'], feat: [],
+    set: { Red1: H('10.0.10.1/24'), Red2: H('10.0.10.2/24'), Blue1: H('10.0.20.1/24'), Blue2: H('10.0.20.2/24'), S1: S({ 'G0/1': T('10,20'), 'Fa0/1': A('10'), 'Fa0/2': A('20') }), S2: S({ 'G0/1': T('10'), 'Fa0/1': A('10'), 'Fa0/2': A('2') }) }, goals: [['Red1', 'Red2', 1], ['Blue1', 'Blue2', 1]], fix: s => { s.S2.ports['G0/1'].allowed = '10,20'; s.S2.ports['Fa0/2'].vlan = '20'; } },
+  { t: 'Router on a stick', lesson: 'stick', brief: 'Red and blue may finally talk, through one router port. The red half is done. Build the blue half.', hint: 'Two things: S1 needs a trunk toward the router, and R1 needs a subinterface for VLAN 20 with the gateway address of Blue, 10.0.20.254/24.',
+    nodes: [N('R1', 'router', 400, 70), N('S1', 'switch', 400, 180), N('Red', 'pc', 200, 290), N('Blue', 'pc', 600, 290)], links: [['R1', 'G0/0', 'S1', 'G0/1'], ['Red', 'Fa0', 'S1', 'Fa0/1'], ['Blue', 'Fa0', 'S1', 'Fa0/2']], lock: ['Red', 'Blue'], feat: ['subs'],
+    set: { Red: H('10.0.10.1/24', '10.0.10.254'), Blue: H('10.0.20.1/24', '10.0.20.254'), S1: S({ 'G0/1': A(), 'Fa0/1': A('10'), 'Fa0/2': A('20') }), R1: R({ 'G0/0': P() }, { subs: [{ port: 'G0/0', vlan: '10', ip: '10.0.10.254/24' }] }) }, goals: [['Red', 'Blue', 1], ['Blue', 'Red', 1]], fix: s => { s.S1.ports['G0/1'] = T(); s.R1.subs.push({ port: 'G0/0', vlan: '20', ip: '10.0.20.254/24' }); } },
+  { t: 'No road back', lesson: 'static', brief: 'R1 knows the way to PC2. The message arrives, and then the answer gets lost.', hint: 'R2 needs a route to the network of PC1, 192.168.1.0/24. The next hop is the address of R1 on the link between them.',
+    nodes: [N('R1', 'router', 270, 100), N('R2', 'router', 530, 100), N('PC1', 'pc', 130, 250), N('PC2', 'pc', 670, 250)], links: [['R1', 'G0/1', 'R2', 'G0/1'], ['PC1', 'Fa0', 'R1', 'G0/0'], ['PC2', 'Fa0', 'R2', 'G0/0']], lock: ['PC1', 'PC2', 'R1'], feat: ['routes'],
+    set: { PC1: H('192.168.1.10/24', '192.168.1.1'), PC2: H('192.168.2.10/24', '192.168.2.1'), R1: R({ 'G0/0': P('192.168.1.1/24'), 'G0/1': P('10.0.0.1/30') }, { routes: [{ net: '192.168.2.0/24', via: '10.0.0.2' }] }), R2: R({ 'G0/0': P('192.168.2.1/24'), 'G0/1': P('10.0.0.2/30') }) }, goals: [['PC1', 'PC2', 1]], fix: s => { s.R2.routes.push({ net: '192.168.1.0/24', via: '10.0.0.1' }); } },
+  { t: 'Round and round', lesson: 'static', brief: 'Two routers send the message back and forth until it dies. Stop the loop.', hint: 'Look at the routes of R2. For the network of PC3, it points back to R1. It should point to R3, whose address on that link is 10.0.23.2.',
+    nodes: [N('R1', 'router', 180, 100), N('R2', 'router', 400, 100), N('R3', 'router', 620, 100), N('PC1', 'pc', 180, 250), N('PC3', 'pc', 620, 250)], links: [['R1', 'G0/1', 'R2', 'G0/1'], ['R2', 'G0/2', 'R3', 'G0/2'], ['PC1', 'Fa0', 'R1', 'G0/0'], ['PC3', 'Fa0', 'R3', 'G0/0']], lock: ['PC1', 'PC3', 'R1'], feat: ['routes'],
+    set: { PC1: H('192.168.1.10/24', '192.168.1.1'), PC3: H('192.168.3.10/24', '192.168.3.1'), R1: R({ 'G0/0': P('192.168.1.1/24'), 'G0/1': P('10.0.12.1/30') }, { routes: [{ net: '0.0.0.0/0', via: '10.0.12.2' }] }), R2: R({ 'G0/1': P('10.0.12.2/30'), 'G0/2': P('10.0.23.1/30') }, { routes: [{ net: '192.168.1.0/24', via: '10.0.12.1' }, { net: '192.168.3.0/24', via: '10.0.12.1' }] }), R3: R({ 'G0/0': P('192.168.3.1/24'), 'G0/2': P('10.0.23.2/30') }, { routes: [{ net: '0.0.0.0/0', via: '10.0.23.1' }] }) }, goals: [['PC1', 'PC3', 1]], fix: s => { s.R2.routes[1].via = '10.0.23.2'; } },
+  { t: 'Bodyguard', lesson: 'extacl', brief: 'The guest may open the web page of the server, but nothing else. The staff PC may do everything. Rules are read from top to bottom, and everything else is refused.', hint: 'Order matters. First permit web from the guest network 10.0.9.0/24, then deny everything from it, then permit any. Do not forget to turn the list on for the port where the guest comes in.',
+    nodes: [N('R1', 'router', 400, 100), N('Guest', 'laptop', 160, 250), N('Staff', 'pc', 400, 270), N('Server', 'server', 640, 240)], links: [['Guest', 'Fa0', 'R1', 'G0/0'], ['Staff', 'Fa0', 'R1', 'G0/1'], ['Server', 'Fa0', 'R1', 'G0/2']], lock: ['Guest', 'Staff', 'Server'], feat: ['acl'],
+    set: { Guest: H('10.0.9.10/24', '10.0.9.1'), Staff: H('10.0.1.10/24', '10.0.1.1'), Server: H('10.0.5.10/24', '10.0.5.1'), R1: R({ 'G0/0': P('10.0.9.1/24'), 'G0/1': P('10.0.1.1/24'), 'G0/2': P('10.0.5.1/24') }, { rules: [{ act: 'permit', svc: 'any', src: 'any', dst: 'any' }] }) }, goals: [['Guest', 'Server', 1, 'web'], ['Guest', 'Server', 0], ['Guest', 'Staff', 0], ['Staff', 'Server', 1]], fix: s => { s.R1.ports['G0/0'].acl = true; s.R1.rules = [{ act: 'permit', svc: 'web', src: '10.0.9.0/24', dst: 'any' }, { act: 'deny', svc: 'any', src: '10.0.9.0/24', dst: 'any' }, { act: 'permit', svc: 'any', src: 'any', dst: 'any' }]; } },
+  { t: 'One public address', lesson: 'nat', brief: 'The provider does not know your private network, so no answer comes back. Hide the PCs behind the public address of R1.', hint: 'NAT needs to know which side is which. The port toward the PCs is inside, and the port toward the provider is outside.',
+    nodes: [N('ISP', 'router', 530, 90), N('R1', 'router', 290, 90), N('Web', 'server', 660, 230), N('PC1', 'pc', 140, 240)], links: [['R1', 'G0/1', 'ISP', 'G0/1'], ['PC1', 'Fa0', 'R1', 'G0/0'], ['Web', 'Fa0', 'ISP', 'G0/0']], lock: ['PC1', 'ISP', 'Web'], feat: ['routes', 'nat'],
+    set: { PC1: H('192.168.1.10/24', '192.168.1.1'), Web: H('198.51.100.10/24', '198.51.100.1'), R1: R({ 'G0/0': P('192.168.1.1/24'), 'G0/1': P('203.0.113.2/30') }, { routes: [{ net: '0.0.0.0/0', via: '203.0.113.1' }] }), ISP: R({ 'G0/0': P('198.51.100.1/24'), 'G0/1': P('203.0.113.1/30') }) }, goals: [['PC1', 'Web', 1, 'web']], fix: s => { s.R1.ports['G0/0'].nat = 'inside'; s.R1.ports['G0/1'].nat = 'outside'; } },
+  { t: 'Monday morning', lesson: 'trouble', brief: 'Nothing works and everyone is calling you. There are five faults in this network. Work from near to far.', hint: 'Look at: the gateway of Anna, the VLAN of Ben on S1, the trunk on S1, one router port that is off, and the route on R2.',
+    nodes: [N('R1', 'router', 290, 70), N('R2', 'router', 540, 70), N('S1', 'switch', 290, 180), N('Anna', 'pc', 150, 300), N('Ben', 'pc', 430, 300), N('Server', 'server', 670, 220)], links: [['R1', 'G0/1', 'R2', 'G0/1'], ['S1', 'G0/1', 'R1', 'G0/0'], ['Anna', 'Fa0', 'S1', 'Fa0/1'], ['Ben', 'Fa0', 'S1', 'Fa0/2'], ['Server', 'Fa0', 'R2', 'G0/0']], lock: ['Server'], feat: ['subs', 'routes'],
+    set: { Anna: H('10.1.10.5/24', '10.1.20.1'), Ben: H('10.1.20.5/24', '10.1.20.1'), Server: H('10.9.0.10/24', '10.9.0.1'), S1: S({ 'G0/1': T('20'), 'Fa0/1': A('10'), 'Fa0/2': A('2') }), R1: R({ 'G0/0': P(), 'G0/1': P('10.0.0.1/30') }, { subs: [{ port: 'G0/0', vlan: '10', ip: '10.1.10.1/24' }, { port: 'G0/0', vlan: '20', ip: '10.1.20.1/24' }], routes: [{ net: '10.9.0.0/24', via: '10.0.0.2' }] }), R2: R({ 'G0/0': P('10.9.0.1/24', { on: false }), 'G0/1': P('10.0.0.2/30') }, { routes: [{ net: '10.1.0.0/16', via: '10.0.0.5' }] }) },
+    goals: [['Anna', 'Ben', 1], ['Anna', 'Server', 1], ['Ben', 'Server', 1]], faults: [s => { s.Anna.gw = '10.1.10.1'; }, s => { s.S1.ports['Fa0/2'].vlan = '20'; }, s => { s.S1.ports['G0/1'].allowed = '10,20'; }, s => { s.R2.ports['G0/0'].on = true; }, s => { s.R2.routes[0].via = '10.0.0.1'; }], fix(s) { this.faults.forEach(f => f(s)); } },
+];
+
+const Game = {
+  cidr(s) { const [a, l] = String(s || '').trim().split(/[/ ]+/), ip = Net.ip(a || ''), len = l == null ? null : Net.len(l); return ip === null || len === null ? null : { ip, len }; },
+  list(s) { return String(s || '').split(',').flatMap(x => { const [a, b] = x.split('-').map(Number); return b ? Array.from({ length: Math.min(b - a + 1, 4094) }, (_, i) => a + i) : a ? [a] : []; }); },
+  type: t => /^(router|switch)$/.test(t) ? t : 'host',
+  net(l, set) { // editable state -> engine
+    const n = { dev: {}, links: l.links };
+    for (const x of l.nodes) {
+      const s = set[x.id], t = Game.type(x.type), D = n.dev[x.id] = { id: x.id, type: t, ports: {}, ifs: [], routes: [], acls: {}, nat: null };
+      if (t === 'host') { D.ports.Fa0 = { up: true }; const c = Game.cidr(s.ip); D.ifs.push({ name: 'Fa0', port: 'Fa0', ip: c?.ip ?? null, len: c?.len ?? 32 }); D.gw = Net.ip(s.gw || ''); }
+      else if (t === 'switch') for (const [p, c] of Object.entries(s.ports)) D.ports[p] = { up: true, mode: c.mode, vlan: +c.vlan || 1, native: 1, allowed: c.allowed?.trim() ? Game.list(c.allowed) : null };
+      else {
+        for (const [p, c] of Object.entries(s.ports)) {
+          D.ports[p] = { up: c.on }; const a = Game.cidr(c.ip), e = { aclIn: c.acl ? 'list' : null, nat: c.nat || null };
+          if (a) D.ifs.push({ name: p, port: p, ip: a.ip, len: a.len, ...e });
+          for (const u of s.subs.filter(u => u.port === p)) { const b = Game.cidr(u.ip); if (b) D.ifs.push({ name: `${p}.${u.vlan}`, port: p, tag: +u.vlan, ip: b.ip, len: b.len, ...e }); }
+        }
+        for (const r of s.routes) { const c = Game.cidr(r.net), v = Net.ip(r.via || ''); if (c && v !== null) D.routes.push({ net: Net.net(c.ip, c.len), len: c.len, via: v, ad: 1 }); }
+        const sp = v => { if (/^\s*any\s*$/i.test(v)) return 'any'; const c = Game.cidr(v) || Game.cidr(v + '/32'); return c ? [Net.net(c.ip, c.len), 2 ** (32 - c.len) - 1] : [0, 0]; };
+        D.acls.list = s.rules.map(r => ({ act: r.act, src: sp(r.src), dst: sp(r.dst), ...(r.svc === 'web' ? { proto: 'tcp', port: 80 } : r.svc === 'ping' ? { proto: 'icmp' } : {}) }));
+        const o = D.ifs.find(i => i.nat === 'outside'); if (o) { D.nat = { statics: [], list: 'all', via: o.name }; D.acls.all = [{ act: 'permit' }]; }
+      }
+    }
+    return n;
+  },
+  try(l, set, [src, dst, want, svc]) { const r = svc === 'web' ? Net.ping(Game.net(l, set), src, dst, 'tcp', 80) : Net.ping(Game.net(l, set), src, dst); return { ...r, pass: r.ok === !!want }; },
+};
+if (typeof globalThis !== 'undefined') Object.assign(globalThis, { LEVELS, Game });
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ng.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ng.'+k,JSON.stringify(v))}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let L,set,cur=-1,sel=null,tries=0,hinted=false,busy=false,free=false,tool='select',from=null,run=0;
+const star=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const svcName={web:'web page',ping:'ping'};
+
+function levels(){free=false;run++;busy=false;$('#pick').hidden=false;$('#play').hidden=true;$('#win').hidden=true;const s=store.get('stars',{});
+  $('#lv').innerHTML=LEVELS.map((l,i)=>`<li><button type="button" data-l="${i}" aria-label="Level ${i+1}, ${esc(l.t)}, ${s[i]?s[i]+' of 3 stars':'not solved'}"><i>${i+1}</i><b>${esc(l.t)}</b><span${s[i]?'':' class="no"'}>${star(s[i]||0)}</span></button></li>`).join('');scrollTo(0,0)}
+function open(i){run++;free=false;cur=i;L=LEVELS[i];set=structuredClone(L.set);tries=0;hinted=false;busy=false;sel=null;enter();
+  $('#ti').textContent=`${i+1}. ${L.t}`;$('#br').textContent=L.brief;$('#tools').innerHTML='';
+  $('#btns').innerHTML='<button type="button" class="btn" id="send">Send the packets</button><button type="button" class="btn alt" id="hint">Hint</button><button type="button" class="btn alt" id="reset">Start over</button>';
+  goals();draw();side();msg('')}
+function enter(){$('#pick').hidden=true;$('#play').hidden=false;$('#win').hidden=true;scrollTo(0,0)}
+function goals(res=[]){$('#goals').innerHTML=L.goals.map((g,i)=>{const r=res[i];return `<li class="${r==null?'':r?'y':'n'}"><b>${r==null?'Goal':r?'OK':'NO'}</b><span>${esc(g[0])} ${g[2]?'must':'must not'} ${g[3]==='web'?'open the web page of':'reach'} ${esc(g[1])}</span></li>`}).join('')}
+function msg(t,c=''){$('#msg').textContent=t;$('#msg').className=c}
+
+function label(x){const s=set[x.id];if(Game.type(x.type)==='host')return s.ip||'no address';return ''}
+function draw(){
+  const n=Game.net(L,set),at=Object.fromEntries(L.nodes.map(x=>[x.id,x])),ys=L.nodes.map(x=>x.y),h=free?420:Math.max(...ys)+76,y0=free?0:Math.min(...ys)-46;
+  const plain=Draw.svg({nodes:L.nodes.length?L.nodes:[{id:'',type:'pc',x:-999,y:0}],links:L.links},''),texts=(plain.match(/<text class="pt"[^>]*>[^<]*<\/text>/g)||[]).join('');
+  const wires=L.links.map(([a,p,b,q],i)=>{const d=`M${at[a].x} ${at[a].y}L${at[b].x} ${at[b].y}`,up=Net.portUp(n,a,p);return `<path class="ln ${up?'':'dn'}" d="${d}"/>`+(free&&tool==='delete'?`<path class="wire" data-w="${i}" d="${d}"/>`:'')}).join('');
+  $('#stage').innerHTML=`<svg viewBox="0 ${y0} 800 ${h-y0}">${wires}${texts}${L.nodes.map(x=>`<g class="dev${sel===x.id||from===x.id?' sel':''}${L.lock.includes(x.id)?' lock':''}" data-d="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(x.id)}, ${x.type}${L.lock.includes(x.id)?', cannot be changed':''}" transform="translate(${x.x} ${x.y})"><rect class="hit" x="-40" y="-34" width="80" height="84" rx="8"/>${Draw.icon(x.type)}<text class="nm" y="42" text-anchor="middle">${esc(x.id)}</text><text class="ad" y="59" text-anchor="middle">${esc(label(x))}</text></g>`).join('')}<g id="fx"></g></svg>`;
+  if(free&&!L.nodes.length)$('#stage').innerHTML+='<p style="position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--soft)">Add a PC, a switch or a router to begin.</p>';
+}
+// ---- settings
+const inp=(path,label,val,ph='')=>`<label class="f">${label}<input data-p="${path}" value="${esc(val??'')}" placeholder="${ph}" spellcheck="false" autocomplete="off"></label>`;
+function side(){
+  const x=L.nodes.find(n=>n.id===sel);
+  if(!x){$('#side').innerHTML='<h2>Settings</h2><p>Click a device to see and change its settings.</p>'+(free?'':`<p>Grey devices are locked. They are correct, or not yours to change.</p><p>Stuck on the theory? <a href="index.html#${L.lesson}">Read the lesson</a>.</p>`);return}
+  const s=set[sel],t=Game.type(x.type),lock=L.lock.includes(sel),F=f=>L.feat.includes(f);let h=`<h2>${esc(sel)}</h2>`+(lock?'<p>You can look, but not change anything here.</p>':'');
+  const peer=p=>{const l=L.links.find(l=>l[0]===sel&&l[1]===p||l[2]===sel&&l[3]===p);return l?' to '+esc(l[0]===sel?l[2]:l[0]):''};
+  if(t==='host')h+=inp('ip','Address and mask',s.ip,'192.168.1.10/24')+inp('gw','Default gateway',s.gw,'empty');
+  if(t==='switch'){h+='<h3>Ports</h3>'+(Object.keys(s.ports).length?'':'<p>Connect a cable first.</p>');for(const [p,c] of Object.entries(s.ports))h+=`<div class="card"><strong>${p}</strong>${peer(p)}<div class="mini"><label>Mode<select data-p="ports.${p}.mode"><option value="access"${c.mode==='access'?' selected':''}>access</option><option value="trunk"${c.mode==='trunk'?' selected':''}>trunk</option></select></label>${c.mode==='access'?`<label>VLAN<input data-p="ports.${p}.vlan" inputmode="numeric" value="${esc(c.vlan)}"></label>`:`<label>Allowed VLANs<input data-p="ports.${p}.allowed" value="${esc(c.allowed)}" placeholder="all"></label>`}</div></div>`}
+  if(t==='router'){h+='<h3>Ports</h3>'+(Object.keys(s.ports).length?'':'<p>Connect a cable first.</p>');
+    for(const [p,c] of Object.entries(s.ports)){h+=`<div class="card"><strong>${p}</strong>${peer(p)}<label class="tg"><input type="checkbox" data-p="ports.${p}.on"${c.on?' checked':''}> Port is on</label>${inp(`ports.${p}.ip`,'Address and mask',c.ip,'none')}`
+      +(F('nat')?`<label class="f">NAT side<select data-p="ports.${p}.nat">${['','inside','outside'].map(v=>`<option value="${v}"${c.nat===v?' selected':''}>${v||'none'}</option>`).join('')}</select></label>`:'')
+      +(F('acl')?`<label class="tg"><input type="checkbox" data-p="ports.${p}.acl"${c.acl?' checked':''}> Check incoming packets with the access list</label>`:'')+'</div>'}
+    if(F('subs')){h+='<h3>VLAN subinterfaces</h3>';s.subs.forEach((u,i)=>h+=`<div class="card"><strong>${u.port}.${esc(u.vlan)}</strong><div class="mini"><label>Port<select data-p="subs.${i}.port">${Object.keys(s.ports).map(p=>`<option${p===u.port?' selected':''}>${p}</option>`).join('')}</select></label><label>VLAN<input data-p="subs.${i}.vlan" inputmode="numeric" value="${esc(u.vlan)}"></label></div>${inp(`subs.${i}.ip`,'Address and mask',u.ip,'10.0.20.1/24')}<button type="button" class="sm" data-x="subs.${i}">Remove</button></div>`);h+='<button type="button" class="sm" data-add="subs">Add subinterface</button>'}
+    if(F('routes')){h+='<h3>Routes</h3>';s.routes.forEach((r,i)=>h+=`<div class="card">${inp(`routes.${i}.net`,'To network',r.net,'0.0.0.0/0')}${inp(`routes.${i}.via`,'Next hop',r.via,'10.0.0.2')}<button type="button" class="sm" data-x="routes.${i}">Remove</button></div>`);h+='<button type="button" class="sm" data-add="routes">Add route</button>'}
+    if(F('acl')){h+='<h3>Access list</h3><p>Read from top to bottom. The first match decides.</p>';s.rules.forEach((r,i)=>h+=`<div class="card"><div class="mini"><label>Action<select data-p="rules.${i}.act">${['permit','deny'].map(v=>`<option${r.act===v?' selected':''}>${v}</option>`).join('')}</select></label><label>Traffic<select data-p="rules.${i}.svc">${['any','web','ping'].map(v=>`<option${r.svc===v?' selected':''}>${v}</option>`).join('')}</select></label><label>From<input data-p="rules.${i}.src" value="${esc(r.src)}"></label><label>To<input data-p="rules.${i}.dst" value="${esc(r.dst)}"></label></div><div class="row"><button type="button" class="sm" data-up="${i}"${i?'':' disabled'}>Move up</button><button type="button" class="sm" data-x="rules.${i}">Remove</button></div></div>`);h+='<button type="button" class="sm" data-add="rules">Add rule</button>'}}
+  $('#side').innerHTML=h;if(lock)$('#side').querySelectorAll('input,select,button').forEach(e=>e.disabled=true);valid()}
+function valid(){$('#side').querySelectorAll('input[data-p]').forEach(e=>{const k=e.dataset.p.split('.').pop(),v=e.value.trim();if(!v||e.type==='checkbox'||/^any$/i.test(v)){e.classList.remove('bad');return}
+  const bad=k==='gw'||k==='via'?Net.ip(v)===null:k==='ip'||k==='net'?!Game.cidr(v):k==='src'||k==='dst'?!Game.cidr(v)&&Net.ip(v)===null:k==='vlan'?!/^\d+$/.test(v):false;e.classList.toggle('bad',bad);e.setAttribute('aria-invalid',bad)})}
+function put(path,v){const p=path.split('.');let o=set[sel];while(p.length>1)o=o[p.shift()];o[p[0]]=v;saveFree()}
+$('#side').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;put(p,e.target.type==='checkbox'?e.target.checked:e.target.value);valid();draw();if(/mode$/.test(p)){side();$(`#side [data-p="${p}"]`).focus()}});
+$('#side').addEventListener('click',e=>{const b=e.target,s=set[sel];if(b.dataset.x){const [k,i]=b.dataset.x.split('.');s[k].splice(+i,1)}else if(b.dataset.up){const i=+b.dataset.up;[s.rules[i-1],s.rules[i]]=[s.rules[i],s.rules[i-1]]}else if(b.dataset.add){const k=b.dataset.add;if(k==='subs'&&!Object.keys(s.ports).length)return msg('Connect a cable to the router first.','n');s[k].push(k==='subs'?{port:Object.keys(s.ports)[0],vlan:'',ip:''}:k==='routes'?{net:'',via:''}:{act:'permit',svc:'any',src:'any',dst:'any'})}else return;saveFree();side();draw()});
+
+// ---- animation
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function fly(path,id,color){const at=Object.fromEntries(L.nodes.map(x=>[x.id,x])),fx=$('#fx');if(!fx)return;fx.innerHTML=`<rect id="pkt" x="-13" y="-9" width="26" height="18" rx="3" style="fill:${color}"/><path id="flap" d="M-13-9L0 2 13-9" fill="none" stroke="#06231f" stroke-width="2"/>`;
+  const mv=(x,y)=>fx.setAttribute('transform',`translate(${x} ${y})`);mv(at[path[0]].x,at[path[0]].y);
+  if(calm){for(const p of path){mv(at[p].x,at[p].y);await wait(120);if(id!==run)return}return}
+  for(let i=1;i<path.length;i++){const a=at[path[i-1]],b=at[path[i]],d=Math.max(180,Math.min(520,2600/path.length)),t0=performance.now();
+    await new Promise(r=>{const end=setTimeout(r,d+300);const f=t=>{if(id!==run){clearTimeout(end);return r()}const k=Math.min(1,Math.max(0,(t-t0)/d));mv(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k);if(k<1)requestAnimationFrame(f);else{clearTimeout(end);r()}};requestAnimationFrame(f)});if(id!==run)return;mv(b.x,b.y)}}
+function boom(p){const x=L.nodes.find(n=>n.id===p),fx=$('#fx');if(!fx)return;fx.setAttribute('transform',`translate(${x.x} ${x.y})`);fx.innerHTML='<path id="boom" d="M-16-16L16 16M16-16L-16 16"/>'}
+async function show(r,id){await fly(r.go.path,id,'#f7823f');if(id!==run)return;if(!r.go.ok)return boom(r.go.at);await wait(calm?0:180);await fly(r.back.path,id,r.ok?'#6fdc9b':'#f7823f');if(id===run&&!r.ok)boom(r.back.at)}
+const why=r=>r.go.ok?'The message arrived, but the answer got lost. '+r.back.why:r.go.why;
+async function send(){if(busy)return;busy=true;tries++;const id=++run,res=[];$('#send').disabled=true;goals();let bad=null;
+  for(const g of L.goals){msg(`${g[0]} sends a ${g[3]==='web'?'web request':'ping'} to ${g[1]}.`);const r=Game.try(L,set,g);await show(r,id);if(id!==run)return;res.push(r.pass);goals(res);if(!r.pass&&!bad)bad=[g,r];await wait(calm?100:350);if(id!==run)return}
+  busy=false;$('#send').disabled=false;if($('#fx')&&!bad)$('#fx').innerHTML='';
+  if(bad)return msg(bad[0][2]?why(bad[1]):`${bad[0][0]} reached ${bad[0][1]}, but it must not.`,'n');
+  const n=hinted?Math.min(2,tries===1?2:1):tries===1?3:tries<=3?2:1,s=store.get('stars',{});if(n>(s[cur]||0)){s[cur]=n;store.set('stars',s)}
+  msg('Every message did what it should.','y');const last=cur===LEVELS.length-1;
+  $('#win').innerHTML=`<div><h2 id="wt">${last?'You fixed everything':'Network fixed'}</h2><div class="st" aria-label="${n} of 3 stars">${star(n)}</div><p>${n===3?'First try. Excellent.':n===2?'Well done. Solve it on the first try without a hint for three stars.':'It works. Play it again to get more stars.'}</p><div class="row">${last?'<button type="button" class="btn" id="wl">All levels</button>':'<button type="button" class="btn" id="wn">Next level</button>'}<button type="button" class="btn alt" id="wr">Play again</button></div></div>`;$('#win').hidden=false;$('#win .btn').focus()}
+
+// ---- free build
+const blank=()=>({nodes:[],links:[],set:{}});
+function saveFree(){if(free)store.set('free',{nodes:L.nodes,links:L.links,set})}
+function openFree(){run++;busy=false;free=true;cur=-1;sel=null;from=null;tool='select';const f=store.get('free',blank());L={nodes:f.nodes,links:f.links,lock:[],feat:['subs','routes','acl','nat'],goals:[]};set=f.set;enter();
+  $('#ti').textContent='Free build';$('#br').textContent='Build any network you like. Drag devices to move them. Your work is saved in this browser.';$('#goals').innerHTML='';tools();ends();draw();side();msg('')}
+function tools(){$('#tools').innerHTML=[['pc','Add PC'],['server','Add server'],['switch','Add switch'],['router','Add router']].map(([t,n])=>`<button type="button" class="sm" data-new="${t}">${n}</button>`).join('')+[['select','Select and move'],['cable','Connect'],['delete','Delete']].map(([t,n])=>`<button type="button" class="sm${tool===t?' on':''}" aria-pressed="${tool===t}" data-tool="${t}">${n}</button>`).join('')+'<button type="button" class="sm" data-clear="1">Clear all</button>'}
+function ends(){const hs=L.nodes.filter(n=>n.type!=='switch'),a=$('#fa')?.value,b=$('#fb')?.value,o=(v,d)=>hs.map((n,i)=>`<option${n.id===v||!v&&i===d?' selected':''}>${n.id}</option>`).join('');
+  $('#btns').innerHTML=`<label>From <select id="fa" class="sm">${o(a,0)}</select></label><label>to <select id="fb" class="sm">${o(b,1)}</select></label><button type="button" class="btn" id="fping">Ping</button><button type="button" class="btn alt" id="fweb">Open web page</button>`}
+async function freeSend(svc){if(busy)return;const a=$('#fa').value,b=$('#fb').value;if(!a||!b||a===b)return msg('Choose two different devices first.','n');if(svc==='web'&&L.nodes.find(n=>n.id===b).type!=='server')return msg('Only a server has a web page.','n');
+  busy=true;const id=++run,r=Game.try(L,set,[a,b,1,svc]);msg(`${a} sends to ${b}.`);await show(r,id);if(id!==run)return;busy=false;msg(r.ok?`${b} answered. Path: ${r.go.path.join(', ')}.`:why(r),r.ok?'y':'n')}
+function add(t){if(L.nodes.length>=16)return msg('16 devices is the limit here.','n');const pre={pc:'PC',server:'SRV',switch:'S',router:'R'}[t];let i=1;while(set[pre+i])i++;const id=pre+i,taken=(x,y)=>L.nodes.some(n=>Math.abs(n.x-x)<90&&Math.abs(n.y-y)<90);let x=80,y=70;for(const yy of [200,80,320])for(let xx=100;xx<=700;xx+=120)if(!taken(xx,yy)&&x===80){x=xx;y=yy}
+  L.nodes.push({id,type:t,x,y});set[id]=t==='router'?R({}):t==='switch'?S({}):H();sel=id;saveFree();ends();draw();side();msg(id+' added.')}
+function port(id){const t=L.nodes.find(n=>n.id===id).type,used=L.links.flatMap(l=>[l[0]===id?l[1]:'',l[2]===id?l[3]:'']);const list=t==='router'?['G0/0','G0/1','G0/2','G0/3']:t==='switch'?[...Array.from({length:12},(_,i)=>'Fa0/'+(i+1)),'G0/1','G0/2']:['Fa0'];return list.find(p=>!used.includes(p))}
+function cable(a,b){if(L.links.some(l=>[l[0],l[2]].includes(a)&&[l[0],l[2]].includes(b)))return msg('They are already connected.','n');const sw=n=>L.nodes.find(x=>x.id===n).type==='switch';let p=port(a),q=port(b);if(sw(a)&&sw(b)){const g=(id)=>['G0/1','G0/2'].find(x=>!set[id].ports[x]);p=g(a)||p;q=g(b)||q}
+  if(!p||!q)return msg((p?b:a)+' has no free port.','n');L.links.push([a,p,b,q]);for(const [d,x] of [[a,p],[b,q]])if(set[d].ports)set[d].ports[x]=sw(d)?A():P('',{on:false});saveFree();msg(`${a} ${p} is connected to ${b} ${q}.`)}
+function cut(i){const [a,p,b,q]=L.links.splice(i,1)[0];for(const [d,x] of [[a,p],[b,q]])if(set[d]?.ports){delete set[d].ports[x];if(set[d].subs)set[d].subs=set[d].subs.filter(u=>u.port!==x)}}
+function pick(id){if(busy&&free)return;
+  if(free&&tool==='cable'){if(!from){from=id;msg('Now click the device at the other end.')}else if(from!==id){cable(from,id);from=null}else from=null;sel=null}
+  else if(free&&tool==='delete'){for(let i=L.links.length;i--;)if(L.links[i][0]===id||L.links[i][2]===id)cut(i);L.nodes=L.nodes.filter(n=>n.id!==id);delete set[id];sel=null;saveFree();ends()}
+  else sel=id;
+  if(busy){document.querySelectorAll('.dev').forEach(g=>g.classList.toggle('sel',g.dataset.d===sel))}else draw();side();
+  if(sel&&innerWidth<=900)$('#side').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})}
+let drag=null;
+$('#stage').addEventListener('pointerdown',e=>{const g=e.target.closest('.dev');if(!g||!free||tool!=='select'||busy)return;drag={id:g.dataset.d,x:e.clientX,y:e.clientY,on:false}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.on=true;const v=$('#stage svg'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(v.getScreenCTM().inverse()),n=L.nodes.find(n=>n.id===drag.id);n.x=Math.round(Math.max(45,Math.min(755,p.x)));n.y=Math.round(Math.max(40,Math.min(350,p.y)));draw()});
+let dragged=false;addEventListener('pointerup',()=>{if(drag?.on){saveFree();dragged=true;setTimeout(()=>dragged=false)}drag=null});
+$('#stage').addEventListener('click',e=>{if(dragged)return;const w=e.target.closest('.wire'),g=e.target.closest('.dev');if(w){cut(+w.dataset.w);saveFree();draw();side()}else if(g)pick(g.dataset.d);else if(!busy){sel=from=null;draw();side()}});
+$('#stage').addEventListener('keydown',e=>{const g=e.target.closest('.dev');if(!g)return;const id=g.dataset.d;if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id);$(`.dev[data-d="${id}"]`)?.focus()}else if(free&&tool==='select'&&/^Arrow/.test(e.key)){e.preventDefault();const n=L.nodes.find(n=>n.id===id),d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];n.x=Math.max(45,Math.min(755,n.x+d[0]));n.y=Math.max(40,Math.min(350,n.y+d[1]));saveFree();draw();$(`.dev[data-d="${id}"]`).focus()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.l)open(+d.l);else if(d.new)add(d.new);else if(d.tool){tool=d.tool;from=null;tools();draw();msg(tool==='cable'?'Click the first device, then the second.':tool==='delete'?'Click a device or a cable to delete it.':'')}
+  else if(d.clear){if(b.textContent==='Clear all'){b.textContent='Really delete everything?';return}store.set('free',blank());openFree()}
+  else({toLevels:levels,free:openFree,toFree:openFree,send,hint(){hinted=true;msg(L.hint)},reset(){open(cur)},wn(){open(cur+1)},wr(){open(cur)},wl:levels,fping:()=>freeSend('ping'),fweb:()=>freeSend('web')})[b.id]?.()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#win').hidden)$('#win').hidden=true;if(e.key==='Tab'&&!$('#win').hidden){const f=[...$('#win').querySelectorAll('button')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus()}});
+levels();
+}
+</script>
+</body>
+</html>

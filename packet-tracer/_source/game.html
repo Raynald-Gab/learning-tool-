@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network game</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06231f;--field:#0b3d35;--panel:#0d2f2a;--line:#2a5d53;--ink:#eaf6f3;--soft:#a5c9c1;--hot:#f7823f;--ok:#6fdc9b;--bad:#ff8d7a;--mono:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}h1,h2,h3{margin:0;line-height:1.15}a{color:var(--ink)}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:4px}
+header{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding:8px max(16px,2vw);min-height:60px;border-bottom:1px solid var(--line)}
+header strong{font-weight:800;font-size:19px;margin-right:auto}header a,header button{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:none}header a:hover,header button:hover{text-decoration:underline}
+.btn{min-height:48px;padding:0 22px;border-radius:9px;border:0;background:var(--hot);color:#1d0b02;font-weight:700;cursor:pointer}.btn:hover{background:#ff9a62}.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:none;border:2px solid var(--soft);color:var(--ink)}.btn.alt:hover{background:var(--panel)}
+/* level list */
+#pick{max-width:1100px;width:100%;margin:auto;padding:clamp(28px,5vw,64px) 16px}#pick h1{font-size:clamp(34px,5vw,54px);font-weight:800}#pick>p{font-size:18px;color:var(--soft);max-width:60ch;margin:12px 0 26px}
+#lv{list-style:none;padding:0;margin:0 0 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+#lv button{width:100%;min-height:76px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:0 8px}
+#lv button:hover{border-color:var(--hot)}#lv i{font:600 18px var(--mono);color:var(--soft)}#lv b{font-weight:600;line-height:1.25}#lv .no{color:var(--line)!important}#lv span{grid-column:2;color:var(--hot);font-size:16px;letter-spacing:2px;min-height:22px}
+/* play */
+#play{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr auto}
+.top{grid-column:1;padding:18px max(16px,2vw) 6px}.top h1{font-size:28px;font-weight:800}.top p{margin:6px 0 0;max-width:72ch;color:var(--soft)}
+#stage{grid-column:1;position:relative;padding:6px;display:flex}#stage svg{width:100%;height:auto;max-height:62vh;margin:auto;touch-action:manipulation}
+.ic{fill:#eaf6f3;stroke:none}.gl{fill:none;stroke:#0b3d35;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.wv{display:none}.st{fill:none;stroke:#eaf6f3;stroke-width:4;stroke-linecap:round}.dev.lock .st{stroke:#9cbcb5}.dev.sel .st{stroke:var(--hot)}
+.nm{font:700 16px Figtree,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:6px}.pt{font:600 12px var(--mono);fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:5px}.ad{font:600 12px var(--mono);fill:var(--soft)}
+.ln{stroke:#7fb5aa;stroke-width:3;fill:none}.ln.dn{stroke:var(--bad);stroke-dasharray:6 6}.lk{fill:var(--soft)}
+.dev{cursor:pointer;outline:none}.dev:hover .ic,.dev:focus-visible .ic{fill:#ffd2b8}.dev.sel .ic{fill:var(--hot)}.dev:focus-visible .hit{stroke:var(--hot);stroke-width:3}.hit{fill:transparent}.dev.lock .ic{fill:#9cbcb5}
+.wire{stroke:transparent;stroke-width:18;fill:none;cursor:pointer}
+#pkt{fill:var(--hot)}#boom{fill:none;stroke:var(--bad);stroke-width:5;stroke-linecap:round}
+.act{grid-column:1;padding:8px max(16px,2vw) 20px;border-top:1px solid var(--line)}
+.goals{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:4px}.goals li{display:flex;gap:10px;align-items:baseline}.goals b{font:600 14px var(--mono);width:44px;flex:none;color:var(--soft)}.goals .y b{color:var(--ok)}.goals .n b{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#msg{min-height:52px;margin:12px 0 0;max-width:80ch}#msg.y{color:var(--ok);font-weight:600}#msg.n{color:#ffc3b8}
+#side{grid-column:2;grid-row:1/4;background:var(--panel);border-left:1px solid var(--line);padding:20px;overflow:auto;max-height:calc(100vh - 61px);position:sticky;top:0}
+#side h2{font-size:22px;margin-bottom:4px}#side h3{font-size:16px;margin:22px 0 8px}#side p{margin:6px 0;color:var(--soft);font-size:16px}
+.f{display:grid;gap:4px;margin:10px 0;font-size:15px;font-weight:600}.f input,.f select,.mini input,.mini select{height:44px;width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:0 10px;font:15px var(--mono)}.f input.bad,.mini input.bad{border-color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.card>strong{font-family:var(--mono);font-size:15px}
+.tg{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}.tg input{width:20px;height:20px;accent-color:var(--hot)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mini label{font-size:14px;font-weight:600}
+.sm{min-height:40px;border:1px solid var(--line);background:none;border-radius:7px;padding:0 12px;cursor:pointer;font-weight:600;font-size:15px}.sm:hover{border-color:var(--hot)}
+#win{position:fixed;inset:0;background:#031411d9;display:grid;place-items:center;padding:16px;z-index:5}#win>div{background:var(--field);border-radius:16px;padding:32px;max-width:460px;width:100%;text-align:center}#win h2{font-size:32px}#win .st{font-size:46px;color:var(--hot);letter-spacing:6px;margin:8px 0}#win .row{justify-content:center;margin-top:20px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools .on{background:var(--hot);color:#1d0b02;border-color:var(--hot)}
+@media(max-width:900px){#play{display:flex;flex-direction:column}#side{border:0;border-top:1px solid var(--line);position:static;max-height:none}#stage{overflow-x:auto}#stage svg{min-width:560px}}
+</style>
+</head>
+<body>
+<header><strong>Network game</strong><button type="button" id="toLevels">Levels</button><button type="button" id="toFree">Free build</button><a href="rack-2d.html">Rack game</a><a href="index.html">Course</a></header>
+<section id="pick"><h1>Get the message through</h1><p>Something is wrong in every network. Open a device, change its settings, and send the packet. If it dies on the way, you see where and why.</p><ol id="lv"></ol><button type="button" class="btn alt" id="free">Build your own network</button></section>
+<section id="play" hidden><div class="top"><h1 id="ti"></h1><p id="br"></p><div class="tools" id="tools"></div></div><div id="stage"></div>
+<div class="act"><ul class="goals" id="goals"></ul><div class="row" id="btns"></div><p id="msg" role="status"></p></div><aside id="side" aria-label="Device settings"></aside></section>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt" hidden></div>
+<script>
+/*ENGINE*/
+/*DRAW*/
+/*LEVELS*/
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ng.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ng.'+k,JSON.stringify(v))}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let L,set,cur=-1,sel=null,tries=0,hinted=false,busy=false,free=false,tool='select',from=null,run=0;
+const star=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const svcName={web:'web page',ping:'ping'};
+
+function levels(){free=false;run++;busy=false;$('#pick').hidden=false;$('#play').hidden=true;$('#win').hidden=true;const s=store.get('stars',{});
+  $('#lv').innerHTML=LEVELS.map((l,i)=>`<li><button type="button" data-l="${i}" aria-label="Level ${i+1}, ${esc(l.t)}, ${s[i]?s[i]+' of 3 stars':'not solved'}"><i>${i+1}</i><b>${esc(l.t)}</b><span${s[i]?'':' class="no"'}>${star(s[i]||0)}</span></button></li>`).join('');scrollTo(0,0)}
+function open(i){run++;free=false;cur=i;L=LEVELS[i];set=structuredClone(L.set);tries=0;hinted=false;busy=false;sel=null;enter();
+  $('#ti').textContent=`${i+1}. ${L.t}`;$('#br').textContent=L.brief;$('#tools').innerHTML='';
+  $('#btns').innerHTML='<button type="button" class="btn" id="send">Send the packets</button><button type="button" class="btn alt" id="hint">Hint</button><button type="button" class="btn alt" id="reset">Start over</button>';
+  goals();draw();side();msg('')}
+function enter(){$('#pick').hidden=true;$('#play').hidden=false;$('#win').hidden=true;scrollTo(0,0)}
+function goals(res=[]){$('#goals').innerHTML=L.goals.map((g,i)=>{const r=res[i];return `<li class="${r==null?'':r?'y':'n'}"><b>${r==null?'Goal':r?'OK':'NO'}</b><span>${esc(g[0])} ${g[2]?'must':'must not'} ${g[3]==='web'?'open the web page of':'reach'} ${esc(g[1])}</span></li>`}).join('')}
+function msg(t,c=''){$('#msg').textContent=t;$('#msg').className=c}
+
+function label(x){const s=set[x.id];if(Game.type(x.type)==='host')return s.ip||'no address';return ''}
+function draw(){
+  const n=Game.net(L,set),at=Object.fromEntries(L.nodes.map(x=>[x.id,x])),ys=L.nodes.map(x=>x.y),h=free?420:Math.max(...ys)+76,y0=free?0:Math.min(...ys)-46;
+  const plain=Draw.svg({nodes:L.nodes.length?L.nodes:[{id:'',type:'pc',x:-999,y:0}],links:L.links},''),texts=(plain.match(/<text class="pt"[^>]*>[^<]*<\/text>/g)||[]).join('');
+  const wires=L.links.map(([a,p,b,q],i)=>{const d=`M${at[a].x} ${at[a].y}L${at[b].x} ${at[b].y}`,up=Net.portUp(n,a,p);return `<path class="ln ${up?'':'dn'}" d="${d}"/>`+(free&&tool==='delete'?`<path class="wire" data-w="${i}" d="${d}"/>`:'')}).join('');
+  $('#stage').innerHTML=`<svg viewBox="0 ${y0} 800 ${h-y0}">${wires}${texts}${L.nodes.map(x=>`<g class="dev${sel===x.id||from===x.id?' sel':''}${L.lock.includes(x.id)?' lock':''}" data-d="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(x.id)}, ${x.type}${L.lock.includes(x.id)?', cannot be changed':''}" transform="translate(${x.x} ${x.y})"><rect class="hit" x="-40" y="-34" width="80" height="84" rx="8"/>${Draw.icon(x.type)}<text class="nm" y="42" text-anchor="middle">${esc(x.id)}</text><text class="ad" y="59" text-anchor="middle">${esc(label(x))}</text></g>`).join('')}<g id="fx"></g></svg>`;
+  if(free&&!L.nodes.length)$('#stage').innerHTML+='<p style="position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--soft)">Add a PC, a switch or a router to begin.</p>';
+}
+// ---- settings
+const inp=(path,label,val,ph='')=>`<label class="f">${label}<input data-p="${path}" value="${esc(val??'')}" placeholder="${ph}" spellcheck="false" autocomplete="off"></label>`;
+function side(){
+  const x=L.nodes.find(n=>n.id===sel);
+  if(!x){$('#side').innerHTML='<h2>Settings</h2><p>Click a device to see and change its settings.</p>'+(free?'':`<p>Grey devices are locked. They are correct, or not yours to change.</p><p>Stuck on the theory? <a href="index.html#${L.lesson}">Read the lesson</a>.</p>`);return}
+  const s=set[sel],t=Game.type(x.type),lock=L.lock.includes(sel),F=f=>L.feat.includes(f);let h=`<h2>${esc(sel)}</h2>`+(lock?'<p>You can look, but not change anything here.</p>':'');
+  const peer=p=>{const l=L.links.find(l=>l[0]===sel&&l[1]===p||l[2]===sel&&l[3]===p);return l?' to '+esc(l[0]===sel?l[2]:l[0]):''};
+  if(t==='host')h+=inp('ip','Address and mask',s.ip,'192.168.1.10/24')+inp('gw','Default gateway',s.gw,'empty');
+  if(t==='switch'){h+='<h3>Ports</h3>'+(Object.keys(s.ports).length?'':'<p>Connect a cable first.</p>');for(const [p,c] of Object.entries(s.ports))h+=`<div class="card"><strong>${p}</strong>${peer(p)}<div class="mini"><label>Mode<select data-p="ports.${p}.mode"><option value="access"${c.mode==='access'?' selected':''}>access</option><option value="trunk"${c.mode==='trunk'?' selected':''}>trunk</option></select></label>${c.mode==='access'?`<label>VLAN<input data-p="ports.${p}.vlan" inputmode="numeric" value="${esc(c.vlan)}"></label>`:`<label>Allowed VLANs<input data-p="ports.${p}.allowed" value="${esc(c.allowed)}" placeholder="all"></label>`}</div></div>`}
+  if(t==='router'){h+='<h3>Ports</h3>'+(Object.keys(s.ports).length?'':'<p>Connect a cable first.</p>');
+    for(const [p,c] of Object.entries(s.ports)){h+=`<div class="card"><strong>${p}</strong>${peer(p)}<label class="tg"><input type="checkbox" data-p="ports.${p}.on"${c.on?' checked':''}> Port is on</label>${inp(`ports.${p}.ip`,'Address and mask',c.ip,'none')}`
+      +(F('nat')?`<label class="f">NAT side<select data-p="ports.${p}.nat">${['','inside','outside'].map(v=>`<option value="${v}"${c.nat===v?' selected':''}>${v||'none'}</option>`).join('')}</select></label>`:'')
+      +(F('acl')?`<label class="tg"><input type="checkbox" data-p="ports.${p}.acl"${c.acl?' checked':''}> Check incoming packets with the access list</label>`:'')+'</div>'}
+    if(F('subs')){h+='<h3>VLAN subinterfaces</h3>';s.subs.forEach((u,i)=>h+=`<div class="card"><strong>${u.port}.${esc(u.vlan)}</strong><div class="mini"><label>Port<select data-p="subs.${i}.port">${Object.keys(s.ports).map(p=>`<option${p===u.port?' selected':''}>${p}</option>`).join('')}</select></label><label>VLAN<input data-p="subs.${i}.vlan" inputmode="numeric" value="${esc(u.vlan)}"></label></div>${inp(`subs.${i}.ip`,'Address and mask',u.ip,'10.0.20.1/24')}<button type="button" class="sm" data-x="subs.${i}">Remove</button></div>`);h+='<button type="button" class="sm" data-add="subs">Add subinterface</button>'}
+    if(F('routes')){h+='<h3>Routes</h3>';s.routes.forEach((r,i)=>h+=`<div class="card">${inp(`routes.${i}.net`,'To network',r.net,'0.0.0.0/0')}${inp(`routes.${i}.via`,'Next hop',r.via,'10.0.0.2')}<button type="button" class="sm" data-x="routes.${i}">Remove</button></div>`);h+='<button type="button" class="sm" data-add="routes">Add route</button>'}
+    if(F('acl')){h+='<h3>Access list</h3><p>Read from top to bottom. The first match decides.</p>';s.rules.forEach((r,i)=>h+=`<div class="card"><div class="mini"><label>Action<select data-p="rules.${i}.act">${['permit','deny'].map(v=>`<option${r.act===v?' selected':''}>${v}</option>`).join('')}</select></label><label>Traffic<select data-p="rules.${i}.svc">${['any','web','ping'].map(v=>`<option${r.svc===v?' selected':''}>${v}</option>`).join('')}</select></label><label>From<input data-p="rules.${i}.src" value="${esc(r.src)}"></label><label>To<input data-p="rules.${i}.dst" value="${esc(r.dst)}"></label></div><div class="row"><button type="button" class="sm" data-up="${i}"${i?'':' disabled'}>Move up</button><button type="button" class="sm" data-x="rules.${i}">Remove</button></div></div>`);h+='<button type="button" class="sm" data-add="rules">Add rule</button>'}}
+  $('#side').innerHTML=h;if(lock)$('#side').querySelectorAll('input,select,button').forEach(e=>e.disabled=true);valid()}
+function valid(){$('#side').querySelectorAll('input[data-p]').forEach(e=>{const k=e.dataset.p.split('.').pop(),v=e.value.trim();if(!v||e.type==='checkbox'||/^any$/i.test(v)){e.classList.remove('bad');return}
+  const bad=k==='gw'||k==='via'?Net.ip(v)===null:k==='ip'||k==='net'?!Game.cidr(v):k==='src'||k==='dst'?!Game.cidr(v)&&Net.ip(v)===null:k==='vlan'?!/^\d+$/.test(v):false;e.classList.toggle('bad',bad);e.setAttribute('aria-invalid',bad)})}
+function put(path,v){const p=path.split('.');let o=set[sel];while(p.length>1)o=o[p.shift()];o[p[0]]=v;saveFree()}
+$('#side').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;put(p,e.target.type==='checkbox'?e.target.checked:e.target.value);valid();draw();if(/mode$/.test(p)){side();$(`#side [data-p="${p}"]`).focus()}});
+$('#side').addEventListener('click',e=>{const b=e.target,s=set[sel];if(b.dataset.x){const [k,i]=b.dataset.x.split('.');s[k].splice(+i,1)}else if(b.dataset.up){const i=+b.dataset.up;[s.rules[i-1],s.rules[i]]=[s.rules[i],s.rules[i-1]]}else if(b.dataset.add){const k=b.dataset.add;if(k==='subs'&&!Object.keys(s.ports).length)return msg('Connect a cable to the router first.','n');s[k].push(k==='subs'?{port:Object.keys(s.ports)[0],vlan:'',ip:''}:k==='routes'?{net:'',via:''}:{act:'permit',svc:'any',src:'any',dst:'any'})}else return;saveFree();side();draw()});
+
+// ---- animation
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function fly(path,id,color){const at=Object.fromEntries(L.nodes.map(x=>[x.id,x])),fx=$('#fx');if(!fx)return;fx.innerHTML=`<rect id="pkt" x="-13" y="-9" width="26" height="18" rx="3" style="fill:${color}"/><path id="flap" d="M-13-9L0 2 13-9" fill="none" stroke="#06231f" stroke-width="2"/>`;
+  const mv=(x,y)=>fx.setAttribute('transform',`translate(${x} ${y})`);mv(at[path[0]].x,at[path[0]].y);
+  if(calm){for(const p of path){mv(at[p].x,at[p].y);await wait(120);if(id!==run)return}return}
+  for(let i=1;i<path.length;i++){const a=at[path[i-1]],b=at[path[i]],d=Math.max(180,Math.min(520,2600/path.length)),t0=performance.now();
+    await new Promise(r=>{const end=setTimeout(r,d+300);const f=t=>{if(id!==run){clearTimeout(end);return r()}const k=Math.min(1,Math.max(0,(t-t0)/d));mv(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k);if(k<1)requestAnimationFrame(f);else{clearTimeout(end);r()}};requestAnimationFrame(f)});if(id!==run)return;mv(b.x,b.y)}}
+function boom(p){const x=L.nodes.find(n=>n.id===p),fx=$('#fx');if(!fx)return;fx.setAttribute('transform',`translate(${x.x} ${x.y})`);fx.innerHTML='<path id="boom" d="M-16-16L16 16M16-16L-16 16"/>'}
+async function show(r,id){await fly(r.go.path,id,'#f7823f');if(id!==run)return;if(!r.go.ok)return boom(r.go.at);await wait(calm?0:180);await fly(r.back.path,id,r.ok?'#6fdc9b':'#f7823f');if(id===run&&!r.ok)boom(r.back.at)}
+const why=r=>r.go.ok?'The message arrived, but the answer got lost. '+r.back.why:r.go.why;
+async function send(){if(busy)return;busy=true;tries++;const id=++run,res=[];$('#send').disabled=true;goals();let bad=null;
+  for(const g of L.goals){msg(`${g[0]} sends a ${g[3]==='web'?'web request':'ping'} to ${g[1]}.`);const r=Game.try(L,set,g);await show(r,id);if(id!==run)return;res.push(r.pass);goals(res);if(!r.pass&&!bad)bad=[g,r];await wait(calm?100:350);if(id!==run)return}
+  busy=false;$('#send').disabled=false;if($('#fx')&&!bad)$('#fx').innerHTML='';
+  if(bad)return msg(bad[0][2]?why(bad[1]):`${bad[0][0]} reached ${bad[0][1]}, but it must not.`,'n');
+  const n=hinted?Math.min(2,tries===1?2:1):tries===1?3:tries<=3?2:1,s=store.get('stars',{});if(n>(s[cur]||0)){s[cur]=n;store.set('stars',s)}
+  msg('Every message did what it should.','y');const last=cur===LEVELS.length-1;
+  $('#win').innerHTML=`<div><h2 id="wt">${last?'You fixed everything':'Network fixed'}</h2><div class="st" aria-label="${n} of 3 stars">${star(n)}</div><p>${n===3?'First try. Excellent.':n===2?'Well done. Solve it on the first try without a hint for three stars.':'It works. Play it again to get more stars.'}</p><div class="row">${last?'<button type="button" class="btn" id="wl">All levels</button>':'<button type="button" class="btn" id="wn">Next level</button>'}<button type="button" class="btn alt" id="wr">Play again</button></div></div>`;$('#win').hidden=false;$('#win .btn').focus()}
+
+// ---- free build
+const blank=()=>({nodes:[],links:[],set:{}});
+function saveFree(){if(free)store.set('free',{nodes:L.nodes,links:L.links,set})}
+function openFree(){run++;busy=false;free=true;cur=-1;sel=null;from=null;tool='select';const f=store.get('free',blank());L={nodes:f.nodes,links:f.links,lock:[],feat:['subs','routes','acl','nat'],goals:[]};set=f.set;enter();
+  $('#ti').textContent='Free build';$('#br').textContent='Build any network you like. Drag devices to move them. Your work is saved in this browser.';$('#goals').innerHTML='';tools();ends();draw();side();msg('')}
+function tools(){$('#tools').innerHTML=[['pc','Add PC'],['server','Add server'],['switch','Add switch'],['router','Add router']].map(([t,n])=>`<button type="button" class="sm" data-new="${t}">${n}</button>`).join('')+[['select','Select and move'],['cable','Connect'],['delete','Delete']].map(([t,n])=>`<button type="button" class="sm${tool===t?' on':''}" aria-pressed="${tool===t}" data-tool="${t}">${n}</button>`).join('')+'<button type="button" class="sm" data-clear="1">Clear all</button>'}
+function ends(){const hs=L.nodes.filter(n=>n.type!=='switch'),a=$('#fa')?.value,b=$('#fb')?.value,o=(v,d)=>hs.map((n,i)=>`<option${n.id===v||!v&&i===d?' selected':''}>${n.id}</option>`).join('');
+  $('#btns').innerHTML=`<label>From <select id="fa" class="sm">${o(a,0)}</select></label><label>to <select id="fb" class="sm">${o(b,1)}</select></label><button type="button" class="btn" id="fping">Ping</button><button type="button" class="btn alt" id="fweb">Open web page</button>`}
+async function freeSend(svc){if(busy)return;const a=$('#fa').value,b=$('#fb').value;if(!a||!b||a===b)return msg('Choose two different devices first.','n');if(svc==='web'&&L.nodes.find(n=>n.id===b).type!=='server')return msg('Only a server has a web page.','n');
+  busy=true;const id=++run,r=Game.try(L,set,[a,b,1,svc]);msg(`${a} sends to ${b}.`);await show(r,id);if(id!==run)return;busy=false;msg(r.ok?`${b} answered. Path: ${r.go.path.join(', ')}.`:why(r),r.ok?'y':'n')}
+function add(t){if(L.nodes.length>=16)return msg('16 devices is the limit here.','n');const pre={pc:'PC',server:'SRV',switch:'S',router:'R'}[t];let i=1;while(set[pre+i])i++;const id=pre+i,taken=(x,y)=>L.nodes.some(n=>Math.abs(n.x-x)<90&&Math.abs(n.y-y)<90);let x=80,y=70;for(const yy of [200,80,320])for(let xx=100;xx<=700;xx+=120)if(!taken(xx,yy)&&x===80){x=xx;y=yy}
+  L.nodes.push({id,type:t,x,y});set[id]=t==='router'?R({}):t==='switch'?S({}):H();sel=id;saveFree();ends();draw();side();msg(id+' added.')}
+function port(id){const t=L.nodes.find(n=>n.id===id).type,used=L.links.flatMap(l=>[l[0]===id?l[1]:'',l[2]===id?l[3]:'']);const list=t==='router'?['G0/0','G0/1','G0/2','G0/3']:t==='switch'?[...Array.from({length:12},(_,i)=>'Fa0/'+(i+1)),'G0/1','G0/2']:['Fa0'];return list.find(p=>!used.includes(p))}
+function cable(a,b){if(L.links.some(l=>[l[0],l[2]].includes(a)&&[l[0],l[2]].includes(b)))return msg('They are already connected.','n');const sw=n=>L.nodes.find(x=>x.id===n).type==='switch';let p=port(a),q=port(b);if(sw(a)&&sw(b)){const g=(id)=>['G0/1','G0/2'].find(x=>!set[id].ports[x]);p=g(a)||p;q=g(b)||q}
+  if(!p||!q)return msg((p?b:a)+' has no free port.','n');L.links.push([a,p,b,q]);for(const [d,x] of [[a,p],[b,q]])if(set[d].ports)set[d].ports[x]=sw(d)?A():P('',{on:false});saveFree();msg(`${a} ${p} is connected to ${b} ${q}.`)}
+function cut(i){const [a,p,b,q]=L.links.splice(i,1)[0];for(const [d,x] of [[a,p],[b,q]])if(set[d]?.ports){delete set[d].ports[x];if(set[d].subs)set[d].subs=set[d].subs.filter(u=>u.port!==x)}}
+function pick(id){if(busy&&free)return;
+  if(free&&tool==='cable'){if(!from){from=id;msg('Now click the device at the other end.')}else if(from!==id){cable(from,id);from=null}else from=null;sel=null}
+  else if(free&&tool==='delete'){for(let i=L.links.length;i--;)if(L.links[i][0]===id||L.links[i][2]===id)cut(i);L.nodes=L.nodes.filter(n=>n.id!==id);delete set[id];sel=null;saveFree();ends()}
+  else sel=id;
+  if(busy){document.querySelectorAll('.dev').forEach(g=>g.classList.toggle('sel',g.dataset.d===sel))}else draw();side();
+  if(sel&&innerWidth<=900)$('#side').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})}
+let drag=null;
+$('#stage').addEventListener('pointerdown',e=>{const g=e.target.closest('.dev');if(!g||!free||tool!=='select'||busy)return;drag={id:g.dataset.d,x:e.clientX,y:e.clientY,on:false}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.on=true;const v=$('#stage svg'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(v.getScreenCTM().inverse()),n=L.nodes.find(n=>n.id===drag.id);n.x=Math.round(Math.max(45,Math.min(755,p.x)));n.y=Math.round(Math.max(40,Math.min(350,p.y)));draw()});
+let dragged=false;addEventListener('pointerup',()=>{if(drag?.on){saveFree();dragged=true;setTimeout(()=>dragged=false)}drag=null});
+$('#stage').addEventListener('click',e=>{if(dragged)return;const w=e.target.closest('.wire'),g=e.target.closest('.dev');if(w){cut(+w.dataset.w);saveFree();draw();side()}else if(g)pick(g.dataset.d);else if(!busy){sel=from=null;draw();side()}});
+$('#stage').addEventListener('keydown',e=>{const g=e.target.closest('.dev');if(!g)return;const id=g.dataset.d;if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id);$(`.dev[data-d="${id}"]`)?.focus()}else if(free&&tool==='select'&&/^Arrow/.test(e.key)){e.preventDefault();const n=L.nodes.find(n=>n.id===id),d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];n.x=Math.max(45,Math.min(755,n.x+d[0]));n.y=Math.max(40,Math.min(350,n.y+d[1]));saveFree();draw();$(`.dev[data-d="${id}"]`).focus()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.l)open(+d.l);else if(d.new)add(d.new);else if(d.tool){tool=d.tool;from=null;tools();draw();msg(tool==='cable'?'Click the first device, then the second.':tool==='delete'?'Click a device or a cable to delete it.':'')}
+  else if(d.clear){if(b.textContent==='Clear all'){b.textContent='Really delete everything?';return}store.set('free',blank());openFree()}
+  else({toLevels:levels,free:openFree,toFree:openFree,send,hint(){hinted=true;msg(L.hint)},reset(){open(cur)},wn(){open(cur+1)},wr(){open(cur)},wl:levels,fping:()=>freeSend('ping'),fweb:()=>freeSend('web')})[b.id]?.()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#win').hidden)$('#win').hidden=true;if(e.key==='Tab'&&!$('#win').hidden){const f=[...$('#win').querySelectorAll('button')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus()}});
+levels();
+}
+</script>
+</body>
+</html>

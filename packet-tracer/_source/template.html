@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packet Tracer course</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1a24);--ink:light-dark(#14242f,#e3ebf0);--soft:light-dark(#526573,#9db0bd);--line:light-dark(#d5dee4,#263a48);
+--panel:light-dark(#eef4f8,#132532);--blue:light-dark(#0b5c50,#7fd6c4);--field:#0b5c50;--deep:#073f37;--dev:light-dark(#0b5c50,#1d8a78);--hot:#f36b2c;--hot-ink:light-dark(#b8430c,#ff9a68);
+--ok:light-dark(#17703f,#6bd195);--mono:'JetBrains Mono',Consolas,'Cascadia Mono',monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 Figtree,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:4px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+code,pre{font-family:var(--mono)}
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;display:flex;gap:14px;align-items:center;padding:8px max(16px,2vw);min-height:60px}
+header a{color:#fff;text-decoration:none;font-weight:800;font-size:19px;flex:none}
+#find{flex:1;max-width:420px;margin-left:auto;position:relative}
+#q{width:100%;height:44px;border:1px solid #ffffff40;border-radius:8px;background:#ffffff14;color:#fff;padding:0 14px;font-size:16px}
+#q::placeholder{color:#c4d6e2}
+#hits{position:absolute;top:50px;right:0;width:min(460px,92vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #0005;max-height:70vh;overflow:auto;padding:6px}
+#hits:empty{display:none}
+#hits a{display:block;color:var(--ink);font-size:16px;font-weight:600;padding:9px 12px;border-radius:6px}
+#hits a:hover{background:var(--panel)}#hits small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+#hits p{margin:10px 12px}
+#menu{display:none;height:44px;border:1px solid #ffffff40;border-radius:8px;background:none;padding:0 14px;font-weight:600}
+/* frame */
+#frame{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.home #frame{display:block}.home nav,.home #menu{display:none}
+nav{border-right:1px solid var(--line);position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:18px 10px 40px;font-size:15px}
+nav h2{font-size:14px;color:var(--soft);font-weight:600;padding:16px 12px 6px}
+nav a{display:flex;gap:10px;align-items:baseline;padding:7px 12px;border-radius:7px;text-decoration:none;color:var(--ink)}
+nav a b{font-weight:500;flex:1}nav a i{font-style:normal;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+nav a:hover{background:var(--panel)}nav a[aria-current]{background:var(--field);color:#fff}nav a[aria-current] i{color:#fff}
+nav a.full i{color:var(--ok);font-weight:700}nav a.full[aria-current] i{color:#fff}
+/* home */
+.hero{background:var(--field);color:#fff;padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.hero>div{max-width:1200px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:800;line-height:1.04}
+.hero p{font-size:18px;max-width:46ch;color:#d8ebe6}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:9px;background:var(--hot);color:#1d0b02;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{background:#ff8248}
+.meter{height:10px;border-radius:5px;background:#ffffff2b;margin:26px 0 8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--hot)}
+.editor{background:#0b1720;border-radius:12px;box-shadow:0 26px 60px #001a2c99;overflow:hidden;font:14px/1.6 var(--mono);color:#d7e3ea}
+.editor div{padding:10px 18px;background:#152633;color:#b6c7d2;display:flex;justify-content:space-between;gap:10px}.editor div b{color:#fff;background:#2b7a4b;border-radius:5px;padding:0 10px;font-weight:600}
+.editor pre{margin:0;padding:16px 18px;overflow-x:auto}.editor pre+pre{border-top:1px solid #2a4051;background:#08121a}
+.pass{color:#6bd195}.failx{color:#ff8d7a}
+.wrap{max-width:1200px;margin:auto;padding:clamp(32px,4vw,60px) max(5vw,16px)}
+@media(min-width:1260px){.wrap{padding-inline:0}}
+.wrap h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:18px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px}
+.steps strong{display:block;font-size:19px;margin-bottom:4px}
+.setup{background:var(--panel)}
+.part{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 40px;border-top:2px solid var(--ink);padding:18px 0 34px}
+.part h3{font-size:21px;font-weight:700}
+.part ul{list-style:none;margin:0;padding:0}
+.part li a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;padding:11px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.part li a:hover{background:var(--panel)}.part li span{color:var(--soft);font-variant-numeric:tabular-nums}.part li b{font-weight:600}
+.part li small{grid-column:2;color:var(--soft);font-size:15px;line-height:1.4}.part li .full{color:var(--ok);font-weight:700}
+/* diagrams and labs */
+.topo{overflow-x:auto;margin:18px 0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px}.topo svg{display:block;width:100%;min-width:560px;height:auto}
+.ic{fill:var(--dev);stroke:none}.gl{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.st{fill:none;stroke:var(--dev);stroke-width:4;stroke-linecap:round}.hero .st{stroke:#fff}.wv{fill:none;stroke:var(--soft);stroke-width:2.5;stroke-linecap:round}
+.ln{fill:none;stroke:var(--soft);stroke-width:2.4}.air{stroke-dasharray:3 7;stroke-linecap:round}
+.nm{font:700 16px Figtree,'Segoe UI',sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}.pt{font:600 13px var(--mono);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.hero .topo{background:none;border:0;padding:0;margin:0}.hero .topo svg{min-width:0}.hero .ic{fill:#fff}.hero .gl{stroke:var(--field)}.hero .ln{stroke:#9fcfc4}.hero .nm{fill:#fff;stroke:var(--field)}.hero .pt{display:none}.pkt{fill:var(--hot)}
+@media(prefers-reduced-motion:reduce){.pkt{display:none}}
+.ex h4{font-size:17px;margin:24px 0 6px}
+.chk{border-top:1px solid var(--line);margin-top:22px;padding-top:4px}
+.chk textarea{width:100%;height:120px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono);padding:12px;resize:vertical}
+.devs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.devs span{border:1px solid var(--soft);border-radius:6px;padding:3px 12px;font-weight:600;font-size:15px}.devs .ok{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.res{list-style:none;padding:0;margin:12px 0;font:14px/1.55 var(--mono)}.res li{display:grid;grid-template-columns:48px minmax(0,1fr);margin:3px 0;overflow-wrap:anywhere}.res b{color:var(--ok)}.res .no b{color:var(--hot-ink)}
+.btn.alt{background:none;color:var(--ink);border:2px solid var(--ink)}.btn.alt:hover{background:var(--panel)}.hero .btn.alt{color:#fff;border-color:#ffffff90}.hero .btn.alt:hover{background:#ffffff1f}
+.trainer{background:var(--panel);border-radius:12px;padding:20px 22px;margin:22px 0}.trainer h3{margin:0 0 6px}.trainer form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:14px 0}
+.trainer label{font-size:15px;font-weight:600}.trainer input{display:block;width:100%;height:46px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:0 12px;font:16px var(--mono);margin-top:4px}.trainer input.good{border:2px solid var(--ok)}.trainer input.bad{border:2px solid var(--hot)}
+.trainer .q{font:600 24px var(--mono);margin:4px 0}
+.gamebar{background:var(--deep);color:#fff}.gamebar .wrap{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between;padding-block:30px}.gamebar h2{margin:0 0 4px}.gamebar p{margin:0;color:#d8ebe6;max-width:60ch}
+header .other{font-weight:600;font-size:16px;opacity:.85}
+/* lesson */
+main{outline:0}
+article{max-width:800px;margin:auto;padding:clamp(24px,4vw,52px) max(16px,3vw) 90px}
+article>.crumb{color:var(--soft);font-size:15px;margin:0 0 8px}
+article h1{font-size:clamp(32px,4.4vw,46px);font-weight:800;line-height:1.06}
+article .lead{font-size:20px;color:var(--soft);margin:12px 0 26px}
+article h2{font-size:27px;font-weight:700;margin:44px 0 12px}article h3{font-size:20px;margin:28px 0 8px}
+article li{margin:5px 0}
+:not(pre)>code{background:var(--panel);border-radius:4px;padding:.1em .35em;font-size:.88em;overflow-wrap:anywhere}
+.code{position:relative;margin:18px 0;background:#0b1720;color:#d7e3ea;border-radius:10px;overflow:hidden}
+.code pre{margin:0;padding:18px 20px;overflow-x:auto;font-size:15px;line-height:1.6;tab-size:4}
+.code .copy{position:absolute;right:8px;top:8px;border:1px solid #3b5364;background:#152633;color:#d7e3ea;border-radius:6px;font-size:13px;min-height:32px;padding:0 12px;cursor:pointer;opacity:0}
+.code:hover .copy,.copy:focus-visible{opacity:1}@media(hover:none){.code .copy{opacity:1}.code pre{padding-top:46px}.code.out pre{padding-top:4px}}
+.code.out{background:var(--panel);color:var(--ink);margin-top:-12px}.code.out span{display:block;font-size:13px;color:var(--soft);padding:10px 20px 0}.code.out pre{padding-top:4px}
+.k{color:#7cc4f5}.s{color:#f7b26d}.c{color:#8398a6;font-style:italic}.n{color:#b7dd8b}.t{color:#86dfc9}.a{color:#e4c46c}
+.table{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{border-bottom:2px solid var(--ink)}
+aside{background:light-dark(#fff1e8,#33201a);border-radius:10px;padding:4px 20px;margin:22px 0}
+.quiz{border:2px solid var(--blue);border-radius:12px;padding:20px 22px;margin:28px 0}.quiz h3{margin:0;color:var(--blue)}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";font-family:var(--mono)}details[open]>summary::before{content:"\2212"}
+.exs{background:var(--panel);margin:56px 0 0;padding:28px clamp(18px,3vw,34px) 12px;border-radius:14px}.exs>h2{margin:0}
+.ex{border-top:1px solid var(--line);padding:24px 0 14px;margin-top:20px}
+.ex h3{margin:0;font-size:22px}.ex .meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--soft);font-size:15px;margin:6px 0}
+.ex .score{font-weight:700;color:var(--hot-ink)}.ex .score.full{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 4px}.row label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.row input{width:20px;height:20px;accent-color:var(--hot)}
+.path{font:14px var(--mono);color:var(--soft);overflow-wrap:anywhere;margin:8px 0}
+.exs :not(pre)>code{background:light-dark(#dce7ee,#1f3646)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}.pager a{text-decoration:none;font-weight:700;font-size:18px;padding:14px 0;border-top:2px solid var(--ink)}.pager a:last-child{text-align:right;grid-column:2}.pager small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+@media(max-width:980px){#frame{display:block}nav{display:none;position:fixed;inset:60px 0 0;z-index:4;background:var(--bg);border:0;height:auto}.open nav{display:block}#menu{display:block}.home #menu{display:none}}
+@media(max-width:800px){.hero>div,.part{grid-template-columns:minmax(0,1fr)}header a span{display:none}}
+@media(max-width:560px){body:not(.home) .other{display:none}header{gap:10px}#menu{padding:0 10px}}
+</style>
+</head>
+<body>
+<header><button id="menu" type="button" aria-expanded="false">Lessons</button><a href="#home">Packet Tracer<span> course</span></a><a class="other" href="game.html">Game</a><a class="other" href="rack-2d.html">Rack</a><a class="other" href="../index.html">Java</a>
+<div id="find"><input id="q" type="search" placeholder="Search lessons, like VLAN or NAT" aria-label="Search lessons" autocomplete="off"><div id="hits"></div></div></header>
+<div id="frame"><nav aria-label="Lessons"></nav><main tabindex="-1"></main></div>
+<script>
+/*IOS*/
+</script>
+<script>
+{
+const M=/*DATA*/[];
+const $=s=>document.querySelector(s),root=document.body,store={get(k){try{return localStorage.getItem('pt.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('pt.'+k,v)}catch{}}};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const okDev=(e,d)=>store.get('ok.'+e.key+'.'+d)==='1';
+const isDone=e=>{const v=store.get('done.'+e.key);return v!==null?v==='1':e.cfg.length>0&&e.cfg.every(c=>okDev(e,c.d))};
+const count=m=>m.ex.filter(isDone).length,levels=['','Warm-up','Practice','Challenge'];
+const EXEC='enable|configure terminal|show|copy|erase|reload|delete|clear';
+function paint(c){
+  const t=c.textContent;
+  c.innerHTML=t.split('\n').map(l=>{const m=l.match(/^(\s*)(no )?([\w-]+)(.*)$/);if(!m||c.classList.contains('text')||c.classList.contains('python'))return esc(l);
+    const head=/^(interface|router|line|vlan|ip dhcp pool|ip access-list|hostname|ipv6 router)\b/.test(l);
+    return m[1]+(m[2]?'<span class="s">no </span>':'')+'<span class="'+(head?'t':'k')+'">'+esc(m[3])+'</span>'+esc(m[4]).replace(/\b(\d+\.\d+\.\d+\.\d+)\b/g,'<span class="n">$1</span>')}).join('\n');
+}
+function dress(el){el.querySelectorAll('.code code').forEach(paint)}
+function drawNav(cur){let p='';
+  $('nav').innerHTML=M.map(m=>{const h=m.part!==p?'<h2>'+m.part+'</h2>':'';p=m.part;const d=count(m);
+    return h+'<a href="#'+m.id+'" class="'+(m.ex.length&&d===m.ex.length?'full':'')+'"'+(m.id===cur?' aria-current="page"':'')+'><i>'+m.n+'</i><b>'+m.title+'</b><i>'+(m.ex.length?d+'/'+m.ex.length:'')+'</i></a>'}).join('')}
+function home(){
+  const all=M.flatMap(m=>m.ex),d=all.filter(isDone).length,last=M.find(m=>m.id===store.get('last')),parts=[...new Set(M.map(m=>m.part))];
+  const hero=M.find(m=>m.id==='ospf').ex[0].svg.replace('</svg>','<circle class="pkt" r="9"><animateMotion dur="6s" repeatCount="indefinite" path="M190 340V200L400 60L610 200V340L610 200L400 60L190 200Z"/></circle></svg>');
+  return '<section class="hero"><div><div><h1>Learn networking by building networks</h1><p>'+M.length+' lessons, from two PCs and a switch to a whole company network. Read a lesson here, then build its lab in Cisco Packet Tracer. Paste your configuration back into the page to check it.</p>'
+  +'<div class="meter"><i style="width:'+(d/all.length*100)+'%"></i></div><p style="margin:0 0 22px">'+d+' of '+all.length+' labs done</p><div class="row"><a class="btn" href="#'+(last||M[0]).id+'">'+(last?'Continue with lesson '+last.n:'Start lesson 1')+'</a><a class="btn alt" href="game.html">Play the network game</a><a class="btn alt" href="rack-3d.html">Build a server rack in 3D</a></div></div><div class="topo">'+hero+'</div></div></section>'
+  +'<section class="setup"><div class="wrap"><h2>How it works</h2><ol class="steps"><li><strong>Read the lesson</strong>Answer the questions in your head before you open the answer.</li><li><strong>Build the lab</strong>Follow the diagram in Packet Tracer. Save each lab as its own file.</li><li><strong>Test it yourself</strong>Every lab says what must work, and what must not.</li><li><strong>Check your configuration</strong>Run <code>show running-config</code>, copy the text and paste it into the lab. You see PASS or FAIL for each setting.</li></ol></div></section>'
+  +'<div class="wrap"><h2>All lessons</h2>'+parts.map(p=>'<section class="part"><h3>'+p+'</h3><ul>'+M.filter(m=>m.part===p).map(m=>{const c=count(m);return '<li><a href="#'+m.id+'"><span>'+m.n+'</span><b>'+m.title+'</b><span class="'+(m.ex.length&&c===m.ex.length?'full':'')+'">'+(m.ex.length?c+'/'+m.ex.length:'')+'</span><small>'+m.summary+'</small></a></li>'}).join('')+'</ul></section>').join('')+'</div>';
+}
+const devs=e=>e.cfg.map(c=>'<span class="'+(okDev(e,c.d)?'ok':'')+'">'+c.d+(okDev(e,c.d)?' passed':'')+'</span>').join('');
+function lesson(m){const prev=M[m.n-2],next=M[m.n];
+  return '<article><p class="crumb">'+m.part+', lesson '+m.n+'</p><h1>'+m.title+'</h1><p class="lead">'+m.summary+'</p>'+m.html
+  +(m.ex.length?'<section class="exs"><h2>'+(m.ex.length>1?'Labs':'Lab')+'</h2>'+m.ex.map((e,i)=>'<div class="ex" id="ex'+(i+1)+'"><h3>'+m.n+'.'+(i+1)+' '+esc(e.title)+'</h3><div class="meta"><span>'+levels[e.level]+'</span></div>'+e.goal
+  +(e.svg?'<div class="topo" tabindex="0" role="group" aria-label="Network diagram">'+e.svg+'</div>':'')+e.addr+'<h4>Do this</h4>'+e.steps+'<h4>It works when</h4>'+e.test
+  +(e.cfg.length?'<div class="chk" data-e="'+e.key+'"><h4>Check your configuration</h4><p>On each device, type <code>enable</code> and then <code>show running-config</code>. Press Space until the end, select everything, copy it and paste it here. The page recognises the device by its name.</p><textarea spellcheck="false" aria-label="Paste the running configuration here" placeholder="hostname '+e.cfg[0].d+'"></textarea><div class="row"><button type="button" class="btn go">Check</button></div><div class="devs">'+devs(e)+'</div><div class="out2" aria-live="polite"></div></div>':'')
+  +'<div class="row"><label><input type="checkbox" data-k="'+e.key+'"'+(isDone(e)?' checked':'')+'> Done</label></div>'
+  +'<details><summary>Hint</summary>'+e.hint+'</details>'
+  +(e.answer||e.cfg.length?'<details><summary>Solution (try it yourself first)</summary>'+e.answer+e.cfg.map(c=>'<h4>'+c.d+'</h4><div class="code"><button type="button" class="copy">Copy</button><pre><code class="ios">'+esc(c.text)+'</code></pre></div>').join('')+'</details>':'')+'</div>').join('')+'</section>':'')
+  +'<div class="pager">'+(prev?'<a href="#'+prev.id+'"><small>Previous</small>'+prev.title+'</a>':'')+(next?'<a href="#'+next.id+'"><small>Next</small>'+next.title+'</a>':'')+'</div></article>'}
+function check(box){
+  const e=M.flatMap(m=>m.ex).find(x=>x.key===box.dataset.e),st=Ios.read(box.querySelector('textarea').value),out=box.querySelector('.out2');
+  const c=e.cfg.find(x=>x.d.toLowerCase()===st.host)||null;
+  if(!st.host){out.innerHTML='<p>No <code>hostname</code> line found. Paste the whole output of <code>show running-config</code>, from the first line to <code>end</code>.</p>';return}
+  if(!c){out.innerHTML='<p>This is the configuration of <strong>'+esc(st.host)+'</strong>. This lab checks '+e.cfg.map(x=>x.d).join(', ')+'. Set the name with the <code>hostname</code> command.</p>';return}
+  const r=Ios.test(c.checks,st),n=r.filter(Boolean).length,all=n===r.length;
+  store.set('ok.'+e.key+'.'+c.d,all?'1':'0');if(e.cfg.every(x=>okDev(e,x.d)))store.set('done.'+e.key,'1');
+  box.querySelector('.devs').innerHTML=devs(e);
+  out.innerHTML='<p><strong>'+c.d+': '+n+' of '+r.length+' settings found.</strong> '+(all?(e.cfg.every(x=>okDev(e,x.d))?'Every device in this lab passed. Now run the tests above.':'This device is correct. Paste the next one.'):'Fix the lines marked FAIL and paste again.')+'</p><ul class="res">'+c.checks.map((k,i)=>[r[i],k]).sort((a,b)=>a[0]-b[0]).map(([ok,k])=>'<li class="'+(ok?'':'no')+'"><b>'+(ok?'PASS':'FAIL')+'</b><span>'+(k[0]?esc(k[0])+': ':'')+esc(k[2])+'</span></li>').join('')+'</ul>';
+  $('[data-k="'+e.key+'"]').checked=isDone(e);drawNav(location.hash.slice(1).split('/')[0]);
+}
+// ---- subnet trainer
+const ip=n=>[24,16,8,0].map(b=>Math.floor(n/2**b)%256).join('.');
+let T=null,streak=0;
+function ask(){const len=20+Math.floor(Math.random()*11),base=[[10,Math.floor(Math.random()*256)],[172,16+Math.floor(Math.random()*16)],[192,168]][Math.floor(Math.random()*3)],a=(base[0]*256+base[1])*65536+Math.floor(Math.random()*65536),b=2**(32-len),n=Math.floor(a/b)*b;
+  T={q:ip(a)+'/'+len,a:{mask:ip(2**32-b),net:ip(n),bc:ip(n+b-1),hosts:String(b-2)}};
+  $('#trainer').innerHTML='<h3>Subnet trainer</h3><p class="q">'+T.q+'</p><form autocomplete="off">'+[['mask','Subnet mask'],['net','Network address'],['bc','Broadcast address'],['hosts','Usable hosts']].map(([k,l])=>'<label>'+l+'<input name="'+k+'" inputmode="decimal"></label>').join('')+'<div class="row" style="grid-column:1/-1;margin:0"><button class="btn">Check</button><button type="button" class="btn alt" id="skip">Show the answer</button></div></form><p id="tr" aria-live="polite">'+streak+' correct in a row. Your best is '+(store.get('best')||0)+'.</p>'}
+document.addEventListener('submit',e=>{if(!e.target.closest('#trainer'))return;e.preventDefault();if(T.over)return ask();
+  let all=true;for(const [k,v] of Object.entries(T.a)){const i=e.target.elements[k],g=i.value.trim().replace(/[ ,]/g,'')===v;i.className=g?'good':'bad';all=all&&g}
+  if(all){if(!T.miss)streak++;if(streak>+(store.get('best')||0))store.set('best',streak);T.over=1;e.target.querySelector('.btn').textContent='Next question';$('#skip').remove();$('#tr').textContent='Correct. '+streak+' in a row.'}
+  else{T.miss=1;streak=0;$('#tr').textContent='Not yet. Fix the boxes with the orange border. Block size is 256 minus the mask number that is not 255 or 0.'}});
+function show(){
+  const [id,sec]=location.hash.slice(1).split('/'),m=M.find(x=>x.id===id);
+  root.classList.toggle('home',!m);root.classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
+  $('main').innerHTML=m?lesson(m):home();dress($('main'));if($('#trainer'))ask();
+  if(m){store.set('last',m.id);drawNav(m.id);$('nav [aria-current]')?.scrollIntoView({block:'nearest'})}
+  document.title=m?m.title+' - Packet Tracer course':'Packet Tracer course';
+  const t=sec&&document.getElementById(sec);t?t.scrollIntoView():scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.copy');
+  if(c){navigator.clipboard.writeText(c.parentElement.querySelector('pre').textContent).then(()=>c.textContent='Copied',()=>c.textContent='Press Ctrl+C');setTimeout(()=>c.textContent='Copy',1500)}
+  if(e.target.closest('.go'))check(e.target.closest('.chk'));
+  if(e.target.id==='skip'){for(const [k,v] of Object.entries(T.a))$('#trainer form').elements[k].value=v;T.over=1;streak=0;$('#trainer .btn').textContent='Next question';e.target.remove();$('#tr').textContent='Work out how to get there, then try the next one.'}
+  if(!e.target.closest('#find'))$('#hits').innerHTML='';
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){store.set('done.'+k,e.target.checked?'1':'0');drawNav(location.hash.slice(1).split('/')[0])}});
+$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',root.classList.toggle('open'));
+const tmp=document.createElement('div');
+const idx=M.flatMap(m=>{tmp.innerHTML=m.html;const out=[{m,h:m.title,id:'',t:m.summary}];let cur=out[0];for(const n of tmp.children){if(n.tagName==='H2'){cur={m,h:n.textContent,id:n.id,t:''};out.push(cur)}else cur.t+=' '+n.textContent}m.ex.forEach((e,i)=>out.push({m,h:'Lab '+m.n+'.'+(i+1)+': '+e.title,id:'ex'+(i+1),t:''}));return out});
+$('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(q.length<2){$('#hits').innerHTML='';return}
+  const r=idx.map(x=>({x,s:x.h.toLowerCase().includes(q)?2:x.t.toLowerCase().includes(q)?1:0})).filter(a=>a.s).sort((a,b)=>b.s-a.s).slice(0,12);
+  $('#hits').innerHTML=r.length?r.map(({x})=>'<a href="#'+x.m.id+(x.id?'/'+x.id:'')+'">'+esc(x.h)+'<small>Lesson '+x.m.n+', '+x.m.title+'</small></a>').join(''):'<p>Nothing found. Try a shorter word.</p>'};
+$('#hits').onclick=()=>{setTimeout(()=>{$('#hits').innerHTML='';$('#q').value=''})};
+$('#q').onkeydown=e=>{if(e.key==='Enter')$('#hits a')?.click();if(e.key==='Escape')$('#hits').innerHTML=''};
+show();
+}
+</script>
+</body>
+</html>
