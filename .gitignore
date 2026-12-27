@@ -2,3 +2,6 @@
 *.class
 bin/
 out/
+
+# Python
+__pycache__/

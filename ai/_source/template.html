@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make your own AI</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>/*BASE*/
+:root{--field:#5c2142;--deep:#431530;--blue:light-dark(#7a2c58,#f0a9cd);--a:light-dark(#c2500f,#ff9a5c);--b:light-dark(#1d6fa5,#74bdf0)}
+.hero p{color:#f3dfe9}
+.hero canvas{width:100%;max-width:420px;aspect-ratio:1;border-radius:12px;display:block;margin:auto}
+.lab{border:2px solid var(--blue);border-radius:12px;padding:20px 22px;margin:24px 0}
+.lab h3{margin:0 0 6px;color:var(--blue)}.lab p{margin:8px 0}
+.lab .two{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+.lab canvas{width:100%;max-width:300px;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);display:block;touch-action:none;cursor:crosshair}
+.lab svg{width:100%;height:auto;display:block}.lab svg text{fill:var(--soft);font:13px Figtree,sans-serif}
+.lab button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer}
+.lab button:hover{border-color:var(--blue)}.lab button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}
+.lab .bs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.lab label{display:block;font-weight:600;font-size:15px;margin:10px 0}.lab input[type=range]{display:block;width:100%;height:32px;accent-color:var(--hot)}
+.lab input[type=text],.lab textarea,.lab select{display:block;width:100%;margin-top:4px;padding:9px 12px;font-size:16px;font-weight:400;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit}
+.lab textarea{min-height:120px;resize:vertical;line-height:1.5}
+.lab output{display:block;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:minmax(70px,auto) 1fr 48px;gap:10px;align-items:center;margin:6px 0;font-size:15px}.bar i{height:14px;border-radius:7px;background:var(--panel);overflow:hidden}.bar i b{display:block;height:100%;background:var(--hot)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.said{background:var(--panel);border-radius:8px;padding:12px 14px;min-height:52px;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:620px){.lab{padding:16px}.lab .two{grid-template-columns:minmax(0,1fr)}}
+header .site{font-weight:600;font-size:16px}
+@media(max-width:560px){header a{font-size:16px}}
+</style>
+</head>
+<body>
+<header><button id="menu" type="button" aria-expanded="false">Lessons</button><a class="site" href="../index.html">Home</a><a href="#home">AI<span> course</span></a>
+<div id="find"><input id="q" type="search" placeholder="Search lessons" aria-label="Search lessons" autocomplete="off"><div id="hits"></div></div></header>
+<div id="frame"><nav aria-label="Lessons"></nav><main tabindex="-1"></main></div>
+<script>
+{
+const M=/*DATA*/[];
+const $=s=>document.querySelector(s),root=document.body,store={get(k){try{return localStorage.getItem('ai.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ai.'+k,v)}catch{}}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const isDone=e=>store.get('done.'+e.key)==='1',count=m=>m.ex.filter(isDone).length,levels=['','Warm-up','Practice','Challenge'];
+const folder=location.protocol==='file:'?decodeURIComponent(location.pathname).replace(/^\/(?=[A-Za-z]:)/,'').replace(/[^/]*$/,''):null;
+const RX=/("""[\s\S]*?"""|f?"(?:\\.|[^"\\\n])*")|(#[^\n]*)|\b(and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|global|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|True|False|None)\b|\b(\d+(?:\.\d+)?)\b/g;
+const paint=t=>{let o='',i=0;for(const m of t.matchAll(RX)){o+=esc(t.slice(i,m.index))+`<span class="${['s','c','k','n'][m.slice(1).findIndex(x=>x!==undefined)]}">${esc(m[0])}</span>`;i=m.index+m[0].length}return o+esc(t.slice(i))};
+/*LABS*/
+function dress(el){el.querySelectorAll('code.python').forEach(c=>c.innerHTML=paint(c.textContent));el.querySelectorAll('.lab').forEach(l=>Labs[l.dataset.lab](l,l.dataset.arg))}
+function drawNav(cur){let p='';$('nav').innerHTML=M.map(m=>{const h=m.part!==p?`<h2>${m.part}</h2>`:'';p=m.part;const d=count(m);
+  return h+`<a href="#${m.id}" class="${m.ex.length&&d===m.ex.length?'full':''}"${m.id===cur?' aria-current="page"':''}><i>${m.n}</i><b>${m.title}</b><i>${m.ex.length?d+'/'+m.ex.length:''}</i></a>`}).join('')}
+function home(){
+  const all=M.flatMap(m=>m.ex),d=all.filter(isDone).length,last=M.find(m=>m.id===store.get('last')),parts=[...new Set(M.map(m=>m.part))];
+  return `<section class="hero"><div><div><h1>Make your own AI</h1>
+<p>${M.length} lessons, from one guess to a chatbot on your own laptop. You train real models in this page, and then write them yourself in Python.</p>
+<div class="meter"><i style="width:${d/all.length*100}%"></i></div><p style="margin:0 0 22px">${d} of ${all.length} exercises done</p>
+<a class="btn" href="#${(last||M[0]).id}">${last?`Continue with lesson ${last.n}`:'Start lesson 1'}</a></div>
+<canvas id="hc" width="420" height="420" role="img" aria-label="A neural network learning to separate two groups of dots"></canvas></div></section>
+<section class="setup"><div class="wrap"><h2>How it works</h2><ol class="steps">
+<li><strong>Play with the lab</strong>Most lessons have one. It runs in this page, also on a phone, and sends nothing anywhere.</li>
+<li><strong>Write it in Python</strong>On a computer, open the project folder in VS Code and replace the parts marked <code>TODO</code> in <code>ai/exercises</code>.</li>
+<li><strong>Run it</strong>Type <code>python ai/exercises/ex02_loss.py</code> in the terminal of VS Code. It checks your answers.</li>
+<li><strong>Nothing to install</strong>Python is enough until lesson 12. That lesson sets up a free program for the chatbot.</li></ol></div></section>
+<div class="wrap"><h2>All lessons</h2>${parts.map(p=>`<section class="part"><h3>${p}</h3><ul>${M.filter(m=>m.part===p).map(m=>{const c=count(m);
+return `<li><a href="#${m.id}"><span>${m.n}</span><b>${m.title}</b><span class="${m.ex.length&&c===m.ex.length?'full':''}">${m.ex.length?`${c}/${m.ex.length}`:''}</span><small>${m.summary}</small></a></li>`}).join('')}</ul></section>`).join('')}</div>`}
+function lesson(m){const prev=M[m.n-2],next=M[m.n];
+  return `<article><p class="crumb">${m.part}, lesson ${m.n}</p><h1>${m.title}</h1><p class="lead">${m.summary}</p>${m.html}
+${m.ex.length?`<section class="exs"><h2>Exercise</h2>${m.ex.map(e=>`<div class="ex" id="ex"><h3>${esc(e.title)}</h3><div class="meta"><span>${levels[e.level]}</span></div>${e.goal}
+<div class="row">${folder?`<a class="btn" href="vscode://file/${encodeURI(folder+e.file)}">Open in VS Code</a>`:''}<label><input type="checkbox" data-k="${e.key}"${isDone(e)?' checked':''}> Done</label></div>
+<p class="path">python ai/${e.file}</p>
+<details><summary>Hint</summary>${e.hint}</details><details><summary>Solution (try it yourself first)</summary><div class="code"><button type="button" class="copy">Copy</button><pre><code class="python">${esc(e.code)}</code></pre></div></details></div>`).join('')}</section>`:''}
+<div class="pager">${prev?`<a href="#${prev.id}"><small>Previous</small>${prev.title}</a>`:''}${next?`<a href="#${next.id}"><small>Next</small>${next.title}</a>`:''}</div></article>`}
+function show(){
+  const [id,sec]=location.hash.slice(1).split('/'),m=M.find(x=>x.id===id);
+  root.classList.toggle('home',!m);root.classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
+  $('main').innerHTML=m?lesson(m):home();dress($('main'));if(!m)heroNet($('#hc'));
+  if(m){store.set('last',m.id);drawNav(m.id);$('nav [aria-current]')?.scrollIntoView({block:'nearest'})}
+  document.title=m?`${m.title} - Make your own AI`:'Make your own AI';
+  const t=sec&&document.getElementById(sec);t?t.scrollIntoView():scrollTo(0,0)}
+addEventListener('hashchange',show);
+document.addEventListener('click',e=>{const c=e.target.closest('.copy');
+  if(c){navigator.clipboard.writeText(c.parentElement.querySelector('pre').textContent).then(()=>c.textContent='Copied',()=>c.textContent='Press Ctrl+C');setTimeout(()=>c.textContent='Copy',1500)}
+  if(!e.target.closest('#find'))$('#hits').innerHTML=''});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){store.set('done.'+k,e.target.checked?'1':'0');drawNav(location.hash.slice(1).split('/')[0])}});
+$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',root.classList.toggle('open'));
+const tmp=document.createElement('div');
+const idx=M.flatMap(m=>{tmp.innerHTML=m.html;const o=[{m,h:m.title,id:'',t:m.summary}];let cur=o[0];for(const n of tmp.children){if(n.tagName==='H2'){cur={m,h:n.textContent,id:n.id,t:''};o.push(cur)}else cur.t+=' '+n.textContent}for(const e of m.ex)o.push({m,h:'Exercise: '+e.title,id:'ex',t:''});return o});
+$('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(q.length<2){$('#hits').innerHTML='';return}
+  const r=idx.map(x=>({x,s:x.h.toLowerCase().includes(q)?2:x.t.toLowerCase().includes(q)?1:0})).filter(a=>a.s).sort((a,b)=>b.s-a.s).slice(0,12);
+  $('#hits').innerHTML=r.length?r.map(({x})=>`<a href="#${x.m.id}${x.id?'/'+x.id:''}">${esc(x.h)}<small>Lesson ${x.m.n}, ${x.m.title}</small></a>`).join(''):'<p>Nothing found. Try a shorter word.</p>'};
+$('#hits').onclick=()=>setTimeout(()=>{$('#hits').innerHTML='';$('#q').value=''});
+$('#q').onkeydown=e=>{if(e.key==='Enter')$('#hits a')?.click();if(e.key==='Escape')$('#hits').innerHTML=''};
+show();
+}
+</script>
+</body>
+</html>

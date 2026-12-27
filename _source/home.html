@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learn Java and networking</title>
+<title>Learn Java, networking and AI</title>
 <script>if(/^#m\d+_/.test(location.hash))location.replace('java.html'+location.hash)</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -20,7 +20,8 @@ h1{font-size:clamp(34px,5vw,56px)}
 section{color:#fff;border-radius:14px;padding:clamp(20px,2.6vw,34px);display:flex;flex-direction:column}
 section h2{font-size:clamp(25px,2.6vw,32px)}
 section p{margin:8px 0 0;color:#dcebf0;max-width:46ch}
-.java{background:#0c4a73}.pt{background:#0b5c50}.net,.rack{background:#06231f;border:1px solid #2a5d53}
+.java{background:#0c4a73}.pt{background:#0b5c50}.ai{background:#5c2142;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(20px,4vw,60px)}.ai p{color:#f3dfe9}.ai .pic{height:auto;min-height:190px;margin:0}.ai>div:first-child{display:flex;flex-direction:column}
+.net,.rack{background:#06231f;border:1px solid #2a5d53}
 .pic{height:170px;margin:22px 0 0;border-radius:10px;overflow:hidden;background:#0b1720;color:#d7e3ea;font:14px/1.65 var(--mono);padding:16px 18px;white-space:pre}
 .pt .pic{background:#073f37;padding:0}.pt svg{display:block;width:100%;height:100%}
 .y{color:#6bd195}.n{color:#ff8d7a}.k{color:#7cc4f5}
@@ -29,13 +30,13 @@ section p{margin:8px 0 0;color:#dcebf0;max-width:46ch}
 .go{display:flex;flex-wrap:wrap;gap:12px}
 .go a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:9px;background:var(--hot);color:#1d0b02;font-weight:700;text-decoration:none}
 .go a:hover{background:#ff9a62}.go a.alt{background:none;color:#fff;border:2px solid #ffffff80}.go a.alt:hover{border-color:#fff}
-@media(max-width:760px){.all{grid-template-columns:minmax(0,1fr);gap:16px}.pic{height:150px;font-size:13px}}
+@media(max-width:760px){.all{grid-template-columns:minmax(0,1fr);gap:16px}.pic{height:150px;font-size:13px}.ai{grid-template-columns:minmax(0,1fr)}.ai .pic{margin-top:22px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Learn Java and networking</h1>
-<p class="lead">Two courses and two games. Your progress is saved in this browser.</p>
+<h1>Learn Java, networking and AI</h1>
+<p class="lead">Three courses and two games. Your progress is saved in this browser.</p>
 <div class="all">
 <section class="java"><h2>Java course</h2><p>/*LESSONS*/ lessons, from your first program to web servers. The exercises are done in VS Code on a computer.</p>
 <div class="pic" aria-hidden="true"><span class="k">static int</span> add(<span class="k">int</span> a, <span class="k">int</span> b) {
@@ -48,6 +49,14 @@ section p{margin:8px 0 0;color:#dcebf0;max-width:46ch}
 <section class="pt"><h2>Packet Tracer course</h2><p>34 lessons on networks, from the first cable to a secure office. The labs are built in Cisco Packet Tracer on a computer.</p>
 <div class="pic" aria-hidden="true"><svg viewBox="0 0 440 170" fill="none" stroke="#7fd6c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M74 48L170 85M74 126L170 85M232 85H300M350 85H376" stroke="#f7823f"/><g fill="#0b5c50"><rect x="26" y="24" width="50" height="33" rx="4"/><rect x="26" y="104" width="50" height="33" rx="4"/><rect x="170" y="68" width="62" height="34" rx="5"/><circle cx="325" cy="85" r="25"/><rect x="376" y="59" width="34" height="52" rx="4"/></g><path d="M39 65H63M39 145H63M181 80H215M209 75l6 5-6 5M221 91H187M193 86l-6 5 6 5M312 80H336M330 74l7 6-7 6M338 91H314M320 85l-7 6 7 6M383 70H403M383 79H403M383 88H403"/></svg></div>
 <div class="done"><i><b id="pb"></b></i><span id="pt"></span></div><div class="go"><a id="pg" href="packet-tracer/index.html">Start</a></div></section>
+<section class="ai"><div><h2>Make your own AI</h2><p>14 lessons, from one guess to a chatbot on your own laptop. Train small models right in the page, also on a phone, then write them in Python.</p>
+<div class="done"><i><b id="ab"></b></i><span id="at"></span></div><div class="go"><a id="ag" href="ai/index.html">Start</a></div></div>
+<div class="pic" aria-hidden="true">409 questions from 60 names
+round 1:  loss 2.88
+round 9:  loss 1.75
+round 40: loss 1.03
+
+New names: <span class="y">camiha, jeria, digaya</span></div></section>
 <section class="rack"><h2>Rack game</h2><p>Mount devices, plug in cables and type real Cisco commands in the terminal. The 2D version is lighter for a phone.</p>
 <div class="pic" aria-hidden="true">Switch&gt;enable
 Switch#configure terminal
@@ -74,8 +83,8 @@ const stars=k=>{try{return Object.values(JSON.parse(get(k))||{}).filter(Boolean)
 const put=(x,n,all,what)=>{n=Math.min(n,all);$(x+'b').style.width=n/all*100+'%';$(x+'t').textContent=`${n} of ${all} ${what}`};
 const show=()=>{
   const j=ticked('jc.done.');for(const [k,s] of Object.entries(window.JAVA_PROGRESS||{}))if(s[0]===s[1])j.add(k);
-  put('j',j.size,/*EXERCISES*/,'exercises');put('p',ticked('pt.done.').size,35,'labs');put('r',stars('rk.s2'),19,'jobs');put('n',stars('ng.stars'),16,'levels');
-  for(const [g,k,u] of [['jg','jc.last','java.html'],['pg','pt.last','packet-tracer/index.html']]){const l=get(k);if(l){$(g).textContent='Continue';$(g).href=u+'#'+l}}
+  put('j',j.size,/*EXERCISES*/,'exercises');put('p',ticked('pt.done.').size,35,'labs');put('a',ticked('ai.done.').size,12,'exercises');put('r',stars('rk.s2'),19,'jobs');put('n',stars('ng.stars'),16,'levels');
+  for(const [g,k,u] of [['jg','jc.last','java.html'],['pg','pt.last','packet-tracer/index.html'],['ag','ai.last','ai/index.html']]){const l=get(k);if(l){$(g).textContent='Continue';$(g).href=u+'#'+l}}
 };
 show();addEventListener('pageshow',show);
 }
