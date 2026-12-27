@@ -1,5 +1,5 @@
 // Builds the course from _source/lessons/*.md
-//   node _source/build.mjs            writes index.html, solutions/ and any MISSING exercise files
+//   node _source/build.mjs            writes index.html, java.html, solutions/ and any MISSING exercise files
 //   node _source/build.mjs --out DIR  writes everything into DIR (used for testing)
 // Exercise files that already exist in src/ are never overwritten, so your work is safe.
 import fs from 'node:fs';
@@ -134,6 +134,7 @@ for (const f of files) { made += put('src/' + f.file, f.starter, true); put('sol
 put('src/check/Check.java', fs.readFileSync(path.join(here, 'Check.java'), 'utf8'));
 put('progress.js', 'window.JAVA_PROGRESS={\n};\n', true);
 const data = JSON.stringify(modules).replace(/</g, '\\u003c');
-put('index.html', fs.readFileSync(path.join(here, 'template.html'), 'utf8').replace('/*DATA*/[]', () => data));
+put('java.html', fs.readFileSync(path.join(here, 'template.html'), 'utf8').replace('/*DATA*/[]', () => data));
+put('index.html', fs.readFileSync(path.join(here, 'home.html'), 'utf8').replace('/*LESSONS*/', modules.length).replace('/*EXERCISES*/', files.length));
 if (outArg > 0) put('snippets.json', JSON.stringify(snippets));
 console.log(`${modules.length} lessons, ${files.length} exercises (${made} new exercise files), ${snippets.filter(s => s.lang === 'java').length} code samples`);

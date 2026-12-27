@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn Java and networking</title>
+<script>if(/^#m\d+_/.test(location.hash))location.replace('java.html'+location.hash)</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a24);--ink:light-dark(#14242f,#e3ebf0);--soft:light-dark(#526573,#9db0bd);--hot:#f7823f;--mono:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,'Segoe UI',system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:4px}
+main{max-width:1200px;margin:auto;padding:clamp(28px,5vw,64px) 16px 56px}
+h1,h2{margin:0;line-height:1.08;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px)}
+.lead{font-size:19px;color:var(--soft);margin:12px 0 clamp(24px,3vw,40px);max-width:52ch}
+.all{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+section{color:#fff;border-radius:14px;padding:clamp(20px,2.6vw,34px);display:flex;flex-direction:column}
+section h2{font-size:clamp(25px,2.6vw,32px)}
+section p{margin:8px 0 0;color:#dcebf0;max-width:46ch}
+.java{background:#0c4a73}.pt{background:#0b5c50}.net,.rack{background:#06231f;border:1px solid #2a5d53}
+.pic{height:170px;margin:22px 0 0;border-radius:10px;overflow:hidden;background:#0b1720;color:#d7e3ea;font:14px/1.65 var(--mono);padding:16px 18px;white-space:pre}
+.pt .pic{background:#073f37;padding:0}.pt svg{display:block;width:100%;height:100%}
+.y{color:#6bd195}.n{color:#ff8d7a}.k{color:#7cc4f5}
+.done{display:flex;align-items:center;gap:14px;margin:auto 0 18px;padding-top:22px;font-size:16px;color:#dcebf0}
+.done i{flex:1;height:8px;border-radius:4px;background:#ffffff2b;overflow:hidden}.done b{display:block;height:100%;width:0;background:var(--hot)}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.go a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:9px;background:var(--hot);color:#1d0b02;font-weight:700;text-decoration:none}
+.go a:hover{background:#ff9a62}.go a.alt{background:none;color:#fff;border:2px solid #ffffff80}.go a.alt:hover{border-color:#fff}
+@media(max-width:760px){.all{grid-template-columns:minmax(0,1fr);gap:16px}.pic{height:150px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Learn Java and networking</h1>
+<p class="lead">Two courses and two games. Your progress is saved in this browser.</p>
+<div class="all">
+<section class="java"><h2>Java course</h2><p>/*LESSONS*/ lessons, from your first program to web servers. The exercises are done in VS Code on a computer.</p>
+<div class="pic" aria-hidden="true"><span class="k">static int</span> add(<span class="k">int</span> a, <span class="k">int</span> b) {
+    <span class="k">return</span> a + b;
+}
+
+<span class="y">PASS</span>  add(2, 3)
+<span class="y">2 of 2 checks passed.</span></div>
+<div class="done"><i><b id="jb"></b></i><span id="jt"></span></div><div class="go"><a id="jg" href="java.html">Start</a></div></section>
+<section class="pt"><h2>Packet Tracer course</h2><p>34 lessons on networks, from the first cable to a secure office. The labs are built in Cisco Packet Tracer on a computer.</p>
+<div class="pic" aria-hidden="true"><svg viewBox="0 0 440 170" fill="none" stroke="#7fd6c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M74 48L170 85M74 126L170 85M232 85H300M350 85H376" stroke="#f7823f"/><g fill="#0b5c50"><rect x="26" y="24" width="50" height="33" rx="4"/><rect x="26" y="104" width="50" height="33" rx="4"/><rect x="170" y="68" width="62" height="34" rx="5"/><circle cx="325" cy="85" r="25"/><rect x="376" y="59" width="34" height="52" rx="4"/></g><path d="M39 65H63M39 145H63M181 80H215M209 75l6 5-6 5M221 91H187M193 86l-6 5 6 5M312 80H336M330 74l7 6-7 6M338 91H314M320 85l-7 6 7 6M383 70H403M383 79H403M383 88H403"/></svg></div>
+<div class="done"><i><b id="pb"></b></i><span id="pt"></span></div><div class="go"><a id="pg" href="packet-tracer/index.html">Start</a></div></section>
+<section class="rack"><h2>Rack game</h2><p>Mount devices, plug in cables and type real Cisco commands in the terminal. The 2D version is lighter for a phone.</p>
+<div class="pic" aria-hidden="true">Switch&gt;enable
+Switch#configure terminal
+Switch(config)#interface fa0/1
+Switch(config-if)#description Anna
+Switch(config-if)#end
+Switch#<span class="y">write memory</span></div>
+<div class="done"><i><b id="rb"></b></i><span id="rt"></span></div><div class="go"><a href="packet-tracer/rack-3d.html">Play in 3D</a><a class="alt" href="packet-tracer/rack-2d.html">Play in 2D</a></div></section>
+<section class="net"><h2>Network game</h2><p>Repair broken networks by changing addresses, cables and routes. You can also build your own.</p>
+<div class="pic" aria-hidden="true">Anna  192.168.1.10
+Ben   192.168.<span class="n">2</span>.20
+
+<span class="n">Anna cannot reach Ben.</span>
+Which address is wrong?</div>
+<div class="done"><i><b id="nb"></b></i><span id="nt"></span></div><div class="go"><a href="packet-tracer/game.html">Play</a></div></section>
+</div>
+</main>
+<script src="progress.js"></script>
+<script>
+{
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}},$=i=>document.getElementById(i);
+const ticked=p=>{const s=new Set;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(p)&&localStorage.getItem(k)==='1')s.add(k.slice(p.length))}}catch{}return s};
+const stars=k=>{try{return Object.values(JSON.parse(get(k))||{}).filter(Boolean).length}catch{return 0}};
+const put=(x,n,all,what)=>{n=Math.min(n,all);$(x+'b').style.width=n/all*100+'%';$(x+'t').textContent=`${n} of ${all} ${what}`};
+const show=()=>{
+  const j=ticked('jc.done.');for(const [k,s] of Object.entries(window.JAVA_PROGRESS||{}))if(s[0]===s[1])j.add(k);
+  put('j',j.size,/*EXERCISES*/,'exercises');put('p',ticked('pt.done.').size,35,'labs');put('r',stars('rk.s2'),19,'jobs');put('n',stars('ng.stars'),16,'levels');
+  for(const [g,k,u] of [['jg','jc.last','java.html'],['pg','pt.last','packet-tracer/index.html']]){const l=get(k);if(l){$(g).textContent='Continue';$(g).href=u+'#'+l}}
+};
+show();addEventListener('pageshow',show);
+}
+</script>
+</body>
+</html>

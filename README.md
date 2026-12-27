@@ -1,15 +1,17 @@
 # Learning tools: Java and networking
 
-Two courses and three games that run in your browser. Nothing to install, except for the exercises.
+Two courses and two games in one website. Open it here, also on a phone: https://raynald-gab.github.io/learning-tool-/
 
-| Open this | What it is |
+Or double-click `index.html`, the home page. Everything else is one click from there.
+
+| Page | What it is |
 |---|---|
-| `index.html` | Java course: 39 lessons, with 79 exercises for VS Code |
+| `java.html` | Java course: 39 lessons, with 79 exercises for VS Code |
 | `packet-tracer/index.html` | Networking course: 34 lessons and 35 labs for Cisco Packet Tracer |
 | `packet-tracer/game.html` | Network game: 16 levels and a free build mode |
 | `packet-tracer/rack-3d.html`, `rack-2d.html` | Rack game: mount devices, plug in cables, and type real Cisco commands in the terminal. 19 jobs |
 
-Double-click a page to open it. If you prefer a localhost link, type this in the project folder and open http://localhost:8000 :
+If you prefer a localhost link, type this in the project folder and open http://localhost:8000 :
 
     python -m http.server 8000
 
@@ -33,7 +35,7 @@ install a full JDK (version 21 or newer) and restart VS Code:
 | `solutions` | Finished versions. Try first, look later |
 | `progress.js` | Your scores, written when you run an exercise |
 | `packet-tracer` | The networking course and the games. It has its own README |
-| `_source` | What the Java site is built from. `node _source/build.mjs` rebuilds it and never overwrites your exercises |
+| `_source` | What the Java site is built from. `node _source/build.mjs` rebuilds it, with the home page (`home.html`), and never overwrites your exercises |
 
 To start one exercise over, delete its file in `src` and run that build command.
 
