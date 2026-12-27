@@ -5,3 +5,7 @@ out/
 
 # Python
 __pycache__/
+
+# Your own notes for the chatbot stay on this computer
+ai/exercises/notes/*
+!ai/exercises/notes/sample.txt

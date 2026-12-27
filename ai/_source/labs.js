@@ -160,6 +160,30 @@ umulan at nabasa ako</textarea></label><label>Now write a new message<input type
     const P=()=>{const t=+el.querySelector('input').value,e=s.map(v=>Math.exp((v-3)/t)),a=e.reduce((x,y)=>x+y);return e.map(v=>v/a)},draw=()=>{el.querySelector('label span').textContent=(+el.querySelector('input').value).toFixed(1);el.querySelector('.ans').innerHTML=bars(w,P())};
     el.oninput=draw;el.querySelector('button').onclick=()=>{const p=P();el.querySelector('.said').textContent=Array.from({length:10},()=>{let r=Math.random(),i=0;while(i<4&&(r-=p[i])>0)i++;return w[i]}).join(', ')};draw();
   },
+  // ---- the messages between a program and a model that can use tools
+  tools(el){
+    const NOTES=['DHCP gives a computer its IP address automatically.','DNS turns a name such as example.com into an IP address.','The networking exam is on Friday in room 204.'],ASK=['What is 37 * 482?','What day is it today?','What do my notes say about DNS?','Why is the sky blue?'];
+    // a small calculator: brackets first, then * and /, then + and -
+    const sum=t=>{const s=t.replace(/[×x]/gi,'*').replace(/÷/g,'/').replace(/[\s,]/g,'');let i=0;
+      const one=()=>{if(s[i]==='-'){i++;return -one()}if(s[i]==='('){i++;const v=add();if(s[i++]!==')')throw 0;return v}const m=/^\d+(\.\d+)?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]},
+        mul=()=>{let v=one();while(s[i]==='*'||s[i]==='/')v=s[i++]==='*'?v*one():v/one();return v},add=()=>{let v=mul();while(s[i]==='+'||s[i]==='-')v=s[i++]==='+'?v+mul():v-mul();return v};
+      const v=add();if(i<s.length||!isFinite(v))throw 0;return String(+v.toPrecision(12))};
+    const TOOLS={calculate:sum,today:()=>new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),search_notes:w=>NOTES.filter(n=>wordsOf(n).includes(w)).join('\n')||'nothing found'};
+    // the rules that play the model: which tool fits the question?
+    const pick=q=>{const m=q.match(/[-(]*\d[\d\s.,()]*(?:[-+*/x×÷][\s(-]*\d[\d\s.,()]*)+/i);if(m)return ['calculate',m[0].replace(/[\s.,]+$/,'')];
+      if(/\b(day|date|today|petsa|araw)\b/i.test(q))return ['today',''];
+      const w=wordsOf(q).filter(w=>w.length>2&&!/^(the|what|about|notes?|say|does|and|for|how|when|are|its|with)$/.test(w)).find(w=>NOTES.some(n=>wordsOf(n).includes(w)));
+      return w||/\bnotes?\b/i.test(q)?['search_notes',w||wordsOf(q).at(-1)]:null};
+    el.innerHTML=`<h3>Follow the messages</h3><p>There is no big model in this page. A few simple rules play its part, so that you can see who says what. The tools are real.</p><div class="bs">${ASK.map(q=>`<button type="button">${q}</button>`).join('')}</div><label>Your own question<input type="text" value="${ASK[0]}"></label><ol class="talk" aria-live="polite"></ol>`;
+    const box=el.querySelector('input'),draw=()=>{const q=box.value.trim(),o=[];const add=(who,text)=>o.push(`<li${who.startsWith('Model')?' class="m"':''}><b>${who}</b>${esc(text)}</li>`);
+      if(q){add('Program to model',`${q}\nYou may use: calculate, today, search_notes`);const t=pick(q);
+        if(!t)add('Model to you','No tool fits, so I answer from memory. Check it, because nobody else did.');
+        else{const [name,x]=t;let r;try{r=TOOLS[name](x)}catch{r='error: I cannot work this out'}
+          add('Model to program',`Please run ${name}${x?` with "${x}"`:''}`);add('Program to model',`${name} says: ${r}`);
+          add('Model to you',/^(error|nothing)/.test(r)?'I could not find that out, so I will not guess.':name==='calculate'?`${x} is ${r}.`:name==='today'?`Today is ${r}.`:`Your notes say: ${r}`)}}
+      el.querySelector('.talk').innerHTML=o.join('')};
+    el.oninput=draw;el.onclick=e=>{const b=e.target.closest('button');if(b){box.value=b.textContent;draw()}};draw();
+  },
   // ---- search in notes, and the message that a model would get
   notes(el){
     el.innerHTML=`<h3>Search your notes</h3><label>Notes, one per line<textarea>DHCP gives a computer its IP address automatically.

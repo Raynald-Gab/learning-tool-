@@ -1,4 +1,4 @@
-"""Talks to Ollama, the program that runs a model on your own computer. See lesson 12."""
+"""Talks to Ollama, the program that runs a model on your own computer. See lessons 12 to 14."""
 import json
 import urllib.error
 import urllib.request
@@ -15,16 +15,31 @@ def is_running():
         return False
 
 
-def ask(messages, model):
-    """Sends the whole conversation and returns the text of the next message."""
-    body = json.dumps({"model": model, "messages": messages, "stream": False}).encode()
+def has_model(model):
+    """True when this model was downloaded."""
+    with urllib.request.urlopen(ADDRESS + "/api/tags", timeout=10) as reply:
+        names = [m["name"] for m in json.load(reply)["models"]]
+    return model in names or model + ":latest" in names
+
+
+def chat(messages, model, **more):
+    """Sends the whole conversation and returns the next message as a dictionary."""
+    body = json.dumps({"model": model, "messages": messages, "stream": False, **more}).encode()
     request = urllib.request.Request(ADDRESS + "/api/chat", body, {"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=300) as reply:
-            return json.load(reply)["message"]["content"].strip()
+            return json.load(reply)["message"]
     except urllib.error.HTTPError as problem:
         if problem.code == 404:
-            return f"(The model {model} is not on this computer yet. Type: ollama pull {model})"
-        return f"(Ollama answered with an error: {problem.code})"
+            text = f"(The model {model} is not on this computer yet. Type: ollama pull {model})"
+        else:
+            text = f"(Ollama answered with an error: {problem.read().decode(errors='replace')[:200]})"
     except OSError:
-        return "(No answer from Ollama. Is it still running?)"
+        text = "(No answer from Ollama. Is it still running?)"
+    return {"role": "assistant", "content": text}
+
+
+def ask(messages, model, temperature=None):
+    """Like chat, but returns only the text of the next message."""
+    more = {} if temperature is None else {"options": {"temperature": temperature}}
+    return chat(messages, model, **more)["content"].strip()

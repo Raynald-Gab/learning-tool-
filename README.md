@@ -8,7 +8,7 @@ Or double-click `index.html`, the home page. Everything else is one click from t
 |---|---|
 | `java.html` | Java course: 39 lessons, with 79 exercises for VS Code |
 | `packet-tracer/index.html` | Networking course: 34 lessons and 35 labs for Cisco Packet Tracer |
-| `ai/index.html` | Make your own AI: 14 lessons with labs in the page, and 12 Python exercises |
+| `ai/index.html` | Make your own AI: 15 lessons with labs in the page, and 14 Python exercises |
 | `packet-tracer/game.html` | Network game: 16 levels and a free build mode |
 | `packet-tracer/rack-3d.html`, `rack-2d.html` | Rack game: mount devices, plug in cables, and type real Cisco commands in the terminal. 19 jobs |
 
@@ -34,7 +34,9 @@ Open a file in `ai/exercises`, replace the `TODO` parts, and run it from this fo
 
     python ai/exercises/ex02_loss.py
 
-Python 3.8 or newer is enough. Only the chatbot in lessons 12 and 13 needs one more free program, Ollama.
+Python 3.8 or newer is enough. Only the chatbot in lessons 12 to 14 needs one more free program, Ollama.
+
+Put your own notes for the chatbot in `ai/exercises/notes` as `.txt` files. Git skips them, so they are never uploaded.
 
 ## What is in here
 

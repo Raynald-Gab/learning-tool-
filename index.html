@@ -49,7 +49,7 @@ section p{margin:8px 0 0;color:#dcebf0;max-width:46ch}
 <section class="pt"><h2>Packet Tracer course</h2><p>34 lessons on networks, from the first cable to a secure office. The labs are built in Cisco Packet Tracer on a computer.</p>
 <div class="pic" aria-hidden="true"><svg viewBox="0 0 440 170" fill="none" stroke="#7fd6c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M74 48L170 85M74 126L170 85M232 85H300M350 85H376" stroke="#f7823f"/><g fill="#0b5c50"><rect x="26" y="24" width="50" height="33" rx="4"/><rect x="26" y="104" width="50" height="33" rx="4"/><rect x="170" y="68" width="62" height="34" rx="5"/><circle cx="325" cy="85" r="25"/><rect x="376" y="59" width="34" height="52" rx="4"/></g><path d="M39 65H63M39 145H63M181 80H215M209 75l6 5-6 5M221 91H187M193 86l-6 5 6 5M312 80H336M330 74l7 6-7 6M338 91H314M320 85l-7 6 7 6M383 70H403M383 79H403M383 88H403"/></svg></div>
 <div class="done"><i><b id="pb"></b></i><span id="pt"></span></div><div class="go"><a id="pg" href="packet-tracer/index.html">Start</a></div></section>
-<section class="ai"><div><h2>Make your own AI</h2><p>14 lessons, from one guess to a chatbot on your own laptop. Train small models right in the page, also on a phone, then write them in Python.</p>
+<section class="ai"><div><h2>Make your own AI</h2><p>15 lessons, from one guess to a chatbot on your own laptop. Train small models right in the page, also on a phone, then write them in Python.</p>
 <div class="done"><i><b id="ab"></b></i><span id="at"></span></div><div class="go"><a id="ag" href="ai/index.html">Start</a></div></div>
 <div class="pic" aria-hidden="true">409 questions from 60 names
 round 1:  loss 2.88
@@ -83,7 +83,7 @@ const stars=k=>{try{return Object.values(JSON.parse(get(k))||{}).filter(Boolean)
 const put=(x,n,all,what)=>{n=Math.min(n,all);$(x+'b').style.width=n/all*100+'%';$(x+'t').textContent=`${n} of ${all} ${what}`};
 const show=()=>{
   const j=ticked('jc.done.');for(const [k,s] of Object.entries(window.JAVA_PROGRESS||{}))if(s[0]===s[1])j.add(k);
-  put('j',j.size,79,'exercises');put('p',ticked('pt.done.').size,35,'labs');put('a',ticked('ai.done.').size,12,'exercises');put('r',stars('rk.s2'),19,'jobs');put('n',stars('ng.stars'),16,'levels');
+  put('j',j.size,79,'exercises');put('p',ticked('pt.done.').size,35,'labs');put('a',ticked('ai.done.').size,14,'exercises');put('r',stars('rk.s2'),19,'jobs');put('n',stars('ng.stars'),16,'levels');
   for(const [g,k,u] of [['jg','jc.last','java.html'],['pg','pt.last','packet-tracer/index.html'],['ag','ai.last','ai/index.html']]){const l=get(k);if(l){$(g).textContent='Continue';$(g).href=u+'#'+l}}
 };
 show();addEventListener('pageshow',show);

@@ -24,6 +24,8 @@
 .lab output{display:block;font-weight:700;font-variant-numeric:tabular-nums}
 .bar{display:grid;grid-template-columns:minmax(70px,auto) 1fr 48px;gap:10px;align-items:center;margin:6px 0;font-size:15px}.bar i{height:14px;border-radius:7px;background:var(--panel);overflow:hidden}.bar i b{display:block;height:100%;background:var(--hot)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .said{background:var(--panel);border-radius:8px;padding:12px 14px;min-height:52px;overflow-wrap:anywhere;white-space:pre-wrap}
+td:first-child code{white-space:nowrap}
+.talk{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.talk li{margin:0 clamp(12px,7vw,56px) 0 0;background:var(--panel);border-radius:10px;padding:10px 14px;overflow-wrap:anywhere;white-space:pre-line}.talk li.m{margin:0 0 0 clamp(12px,7vw,56px);background:light-dark(#f8e8f1,#3a1a2c)}.talk b{display:block;font-size:14px;color:var(--soft);font-weight:600}
 @media(max-width:620px){.lab{padding:16px}.lab .two{grid-template-columns:minmax(0,1fr)}}
 header .site{font-weight:600;font-size:16px}
 @media(max-width:560px){header a{font-size:16px}}
@@ -62,7 +64,7 @@ function home(){
 return `<li><a href="#${m.id}"><span>${m.n}</span><b>${m.title}</b><span class="${m.ex.length&&c===m.ex.length?'full':''}">${m.ex.length?`${c}/${m.ex.length}`:''}</span><small>${m.summary}</small></a></li>`}).join('')}</ul></section>`).join('')}</div>`}
 function lesson(m){const prev=M[m.n-2],next=M[m.n];
   return `<article><p class="crumb">${m.part}, lesson ${m.n}</p><h1>${m.title}</h1><p class="lead">${m.summary}</p>${m.html}
-${m.ex.length?`<section class="exs"><h2>Exercise</h2>${m.ex.map(e=>`<div class="ex" id="ex"><h3>${esc(e.title)}</h3><div class="meta"><span>${levels[e.level]}</span></div>${e.goal}
+${m.ex.length?`<section class="exs"><h2>${m.ex.length>1?'Exercises':'Exercise'}</h2>${m.ex.map((e,i)=>`<div class="ex" id="ex${i+1}"><h3>${esc(e.title)}</h3><div class="meta"><span>${levels[e.level]}</span></div>${e.goal}
 <div class="row">${folder?`<a class="btn" href="vscode://file/${encodeURI(folder+e.file)}">Open in VS Code</a>`:''}<label><input type="checkbox" data-k="${e.key}"${isDone(e)?' checked':''}> Done</label></div>
 <p class="path">python ai/${e.file}</p>
 <details><summary>Hint</summary>${e.hint}</details><details><summary>Solution (try it yourself first)</summary><div class="code"><button type="button" class="copy">Copy</button><pre><code class="python">${esc(e.code)}</code></pre></div></details></div>`).join('')}</section>`:''}
@@ -81,7 +83,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.copy');
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){store.set('done.'+k,e.target.checked?'1':'0');drawNav(location.hash.slice(1).split('/')[0])}});
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',root.classList.toggle('open'));
 const tmp=document.createElement('div');
-const idx=M.flatMap(m=>{tmp.innerHTML=m.html;const o=[{m,h:m.title,id:'',t:m.summary}];let cur=o[0];for(const n of tmp.children){if(n.tagName==='H2'){cur={m,h:n.textContent,id:n.id,t:''};o.push(cur)}else cur.t+=' '+n.textContent}for(const e of m.ex)o.push({m,h:'Exercise: '+e.title,id:'ex',t:''});return o});
+const idx=M.flatMap(m=>{tmp.innerHTML=m.html;const o=[{m,h:m.title,id:'',t:m.summary}];let cur=o[0];for(const n of tmp.children){if(n.tagName==='H2'){cur={m,h:n.textContent,id:n.id,t:''};o.push(cur)}else cur.t+=' '+n.textContent}m.ex.forEach((e,i)=>o.push({m,h:'Exercise: '+e.title,id:'ex'+(i+1),t:''}));return o});
 $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(q.length<2){$('#hits').innerHTML='';return}
   const r=idx.map(x=>({x,s:x.h.toLowerCase().includes(q)?2:x.t.toLowerCase().includes(q)?1:0})).filter(a=>a.s).sort((a,b)=>b.s-a.s).slice(0,12);
   $('#hits').innerHTML=r.length?r.map(({x})=>`<a href="#${x.m.id}${x.id?'/'+x.id:''}">${esc(x.h)}<small>Lesson ${x.m.n}, ${x.m.title}</small></a>`).join(''):'<p>Nothing found. Try a shorter word.</p>'};

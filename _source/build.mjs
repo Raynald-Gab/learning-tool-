@@ -74,6 +74,8 @@ put('src/check/Check.java', fs.readFileSync(path.join(here, 'Check.java'), 'utf8
 put('progress.js', 'window.JAVA_PROGRESS={\n};\n', true);
 const data = JSON.stringify(modules).replace(/</g, '\\u003c');
 put('java.html', fs.readFileSync(path.join(here, 'template.html'), 'utf8').replace('/*DATA*/[]', () => data));
-put('index.html', fs.readFileSync(path.join(here, 'home.html'), 'utf8').replace('/*LESSONS*/', modules.length).replace('/*EXERCISES*/', files.length));
+const ai = path.join(here, '../ai/_source/lessons'), aiText = fs.readdirSync(ai).map(f => fs.readFileSync(path.join(ai, f), 'utf8')).join('\n'), found = re => (aiText.match(re) || []).length;
+put('index.html', fs.readFileSync(path.join(here, 'home.html'), 'utf8').replace('/*LESSONS*/', modules.length).replace('/*EXERCISES*/', files.length)
+  .replace('/*AI_LESSONS*/', found(/^@@@ /gm)).replace('/*AI_EXERCISES*/', found(/^=== /gm)));
 if (outArg > 0) put('snippets.json', JSON.stringify(snippets));
 console.log(`${modules.length} lessons, ${files.length} exercises (${made} new exercise files), ${snippets.filter(s => s.lang === 'java').length} code samples`);

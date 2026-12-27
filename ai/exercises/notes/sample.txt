@@ -1,0 +1,5 @@
+DHCP gives a computer its IP address automatically.
+DNS turns a name such as example.com into an IP address.
+A switch connects computers in the same network.
+A router connects different networks.
+The networking exam is on Friday in room 204.

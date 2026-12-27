@@ -1,5 +1,6 @@
 // Builds the AI course from ai/_source/lessons/*.md:  node ai/_source/build.mjs
 // Writes ai/index.html, ai/solutions/ and any MISSING exercise files. It never overwrites your exercises.
+// After adding a lesson, also run node _source/build.mjs, which counts the lessons for the home page.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +41,7 @@ for (const f of fs.readdirSync(path.join(here, 'lessons')).filter(f => f.endsWit
   }
 }
 for (const d of ['exercises/', 'solutions/']) for (const f of ['check.py', 'local_ai.py']) put(d + f, rd(f));
+put('exercises/notes/sample.txt', rd('sample-notes.txt'), true);
 const css = fs.readFileSync(path.join(here, '../../_source/template.html'), 'utf8').match(/<style>([\s\S]*?)<\/style>/)[1];
 put('index.html', rd('template.html').replace('/*BASE*/', () => css).replace('/*LABS*/', () => rd('labs.js')).replace('/*DATA*/[]', () => JSON.stringify(modules).replace(/</g, '\\u003c')));
 console.log(`${modules.length} lessons, ${count} exercises (${made} new exercise files)`);
